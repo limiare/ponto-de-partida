@@ -90,6 +90,10 @@ button.done-btn{background:var(--ok2);color:var(--ok);border:1.5px solid #86efac
 .pk-it{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;background:#fff}
 .pk-it:last-child{border:0}.pk-it.cur{background:var(--brand2)}
 .pk-it small{display:block;color:var(--mut);font-size:.78em}
+.pk-l{display:flex;align-items:center;gap:8px;min-width:0}
+.pk-thumb{width:46px;height:46px;object-fit:contain;border-radius:6px;border:1px solid var(--line);background:#fff;flex:none}
+.rec-box{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.rec-box summary{cursor:pointer;font-size:.86em;font-weight:700;color:var(--brand)}
 .footbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:flex;justify-content:center;z-index:10;box-shadow:0 -4px 16px rgba(0,0,0,.07)}
 .footbar-in{width:100%;max-width:540px;display:flex;align-items:center;gap:10px}
 .footbar-in .prg{font-size:.86em;font-weight:700;color:var(--brand);white-space:nowrap}
@@ -175,6 +179,14 @@ label{display:block;margin:8px 0;font-size:.9em;color:var(--mut)}
     <h2 style="margin:0 0 6px;color:var(--brand)">Meu Cartão de 30 Sessões</h2>
     <p id="cInfo" class="m" style="margin:0 0 8px"></p>
     <div class="sess30" id="cGrid"></div>
+    <details class="rec-box">
+      <summary>Trocou de celular? Recuperar meu cartão</summary>
+      <p class="m" style="margin:6px 0 4px">Digite o mesmo apelido e UBS que você usa para registrar os treinos:</p>
+      <label>Seu apelido ou primeiro nome<input type="text" id="recApelido" maxlength="40" placeholder="Ex.: Maria S."></label>
+      <label>Sua UBS<select id="recUbs"></select></label>
+      <button type="button" class="soft" id="btnRec" onclick="recuperarCartao()">Buscar minhas sessões</button>
+      <p id="recMsg" class="m" style="margin:6px 0 0"></p>
+    </details>
     <button type="button" class="alt" onclick="fecharModal('mCartao')">Fechar</button>
   </div>
 </div>
@@ -396,8 +408,14 @@ const ST = { exs: [], porCod: {}, mapaSub: {}, pos: '', sel: {}, done: {}, abert
 try { ST.perfil = JSON.parse(localStorage.getItem('ubs_perfil') || 'null'); } catch (e) {}
 try { const sv = JSON.parse(localStorage.getItem('ubs_run') || 'null'); if (sv && sv.sel) { ST.sel = sv.sel; ST.done = sv.done || {}; } } catch (e) {}
 
-$('inpUbs').innerHTML = (INIT.ubs || ['Eldorado', 'Inamar', 'Vila Paulina']).map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
-if (ST.perfil) { $('inpApelido').value = ST.perfil.apelido || ''; $('inpUbs').value = ST.perfil.ubs || 'Eldorado'; }
+const ubsOptsHtml = (INIT.ubs || ['Eldorado', 'Inamar', 'Vila Paulina']).map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+$('inpUbs').innerHTML = ubsOptsHtml;
+if ($('recUbs')) $('recUbs').innerHTML = ubsOptsHtml;
+if (ST.perfil) {
+  $('inpApelido').value = ST.perfil.apelido || ''; $('inpUbs').value = ST.perfil.ubs || 'Eldorado';
+  if ($('recApelido')) $('recApelido').value = ST.perfil.apelido || '';
+  if ($('recUbs')) $('recUbs').value = ST.perfil.ubs || 'Eldorado';
+}
 
 $('borgGrid').innerHTML = BORG_CORES.map((c, i) => `<button type="button" class="borg-btn${i + 1 === ST.borg ? ' on' : ''}" style="background:${c}" onclick="setBorg(${i + 1})">${i + 1}<small>${BORG_TXT[i]}</small></button>`).join('');
 function setBorg(n) {
@@ -532,7 +550,11 @@ function render() {
 }
 
 function renderPkItems(slotId, ops) {
-  return ops.map(x => `<div class="pk-it${ST.sel[slotId] === x.cod ? ' cur' : ''}" onclick="escolher('${esc(slotId)}','${esc(x.cod)}')"><div><b>${esc(x.nome)}</b>${x.vid ? ' 🎥' : ''}<small>${esc(x.par)}${x.ad ? ' · ' + esc(x.ad) : ''}</small></div><span style="color:var(--brand);font-weight:700">${ST.sel[slotId] === x.cod ? '✓' : 'Usar'}</span></div>`).join('') || '<p class="m" style="padding:10px">Nenhum exercício encontrado.</p>';
+  return ops.map(x => {
+    const thumb = x.img ? `<img class="pk-thumb" src="${esc(x.img)}" alt="" loading="lazy" onerror="this.remove()">`
+      : (x.rep ? `<img class="pk-thumb" src="${REPDB_U + esc(x.rep)}-start.webp" alt="" loading="lazy" onerror="if(!this.dataset.m){this.dataset.m=1;this.src='${REPDB_U + esc(x.rep)}-main.webp'}else{this.remove()}">` : '');
+    return `<div class="pk-it${ST.sel[slotId] === x.cod ? ' cur' : ''}" onclick="escolher('${esc(slotId)}','${esc(x.cod)}')"><div class="pk-l">${thumb}<div><b>${esc(x.nome)}</b>${x.vid ? ' 🎥' : ''}<small>${esc(sugerirParam(x))}${x.ad && x.ad.length ? ' · ' + esc(Array.isArray(x.ad) ? x.ad.join(', ') : x.ad) : ''}</small></div></div><span style="color:var(--brand);font-weight:700">${ST.sel[slotId] === x.cod ? '✓' : 'Usar'}</span></div>`;
+  }).join('') || '<p class="m" style="padding:10px">Nenhum exercício encontrado.</p>';
 }
 function filtrarPk(slotId, grp, q) {
   q = norm(q);
@@ -613,6 +635,26 @@ function abrirCartao() {
   $('mCartao').hidden = false;
 }
 
+function recuperarCartao() {
+  const ap = $('recApelido').value.trim(), ubs = $('recUbs').value;
+  if (!ap) { $('recMsg').textContent = 'Digite seu apelido ou primeiro nome.'; return; }
+  const btn = $('btnRec'); btn.disabled = true; btn.textContent = 'Buscando…'; $('recMsg').textContent = '';
+  google.script.run.withSuccessHandler(d => {
+    btn.disabled = false; btn.textContent = 'Buscar minhas sessões';
+    const h = (d && d.hist) || { total: 0, casa: 0, ubs: 0, datas: [] };
+    ST.perfil = { codigo: ap, apelido: ap, ubs: ubs };
+    ST.hist = h;
+    $('inpApelido').value = ap; $('inpUbs').value = ubs;
+    try { localStorage.setItem('ubs_perfil', JSON.stringify(ST.perfil)); } catch (e) {}
+    atualizarTopo();
+    abrirCartao();
+    $('recMsg').textContent = h.total ? ('Cartão recuperado: ' + h.total + ' sessão(ões) encontrada(s) ✓') : 'Nenhuma sessão anterior encontrada com esse apelido nesta UBS. Ao salvar seu próximo treino ele aparecerá aqui.';
+  }).withFailureHandler(() => {
+    btn.disabled = false; btn.textContent = 'Buscar minhas sessões';
+    $('recMsg').textContent = 'Erro de conexão. Tente novamente.';
+  }).ubsCarregar(ap, ubs);
+}
+
 google.script.run.withSuccessHandler(d => {
   ST.exs = (d && d.exs) || [];
   ST.mapaSub = (d && d.mapaSub) || {};
@@ -624,5 +666,5 @@ google.script.run.withSuccessHandler(d => {
   render();
 }).withFailureHandler(() => {
   $('lista').innerHTML = '<div class="card"><p class="m">Não foi possível carregar o catálogo. Recarregue a página.</p></div>';
-}).ubsCarregar(ST.perfil ? ST.perfil.apelido : '');
+}).ubsCarregar(ST.perfil ? ST.perfil.apelido : '', ST.perfil ? ST.perfil.ubs : '');
 </script></body></html>
