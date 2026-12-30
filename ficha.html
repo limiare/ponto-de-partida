@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin-when-cross-origin">
+<script>
+(function(){
+  if (window.google && window.google.script && window.google.script.run) return;
+  var API = "https://script.google.com/macros/s/AKfycbyArsIUcYEZ_B_XTDUkeX8Xf7t5qFLkyWr_UzBw7GZ6W9aWN585bkgWigoF9RM0H7o2/exec";
+  function runner(ok, fail) {
+    return new Proxy({}, {
+      get: function(_, prop) {
+        if (prop === 'withSuccessHandler') return function(fn) { return runner(fn, fail); };
+        if (prop === 'withFailureHandler') return function(fn) { return runner(ok, fn); };
+        if (prop === 'withUserObject') return function() { return runner(ok, fail); };
+        if (typeof prop === 'symbol' || prop === 'then') return undefined;
+        return function() {
+          var args = Array.prototype.slice.call(arguments);
+          fetch(API, {
+            method: 'POST',
+            credentials: 'omit',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ fn: String(prop), args: args })
+          })
+          .then(function(r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.text();
+          })
+          .then(function(txt) {
+            var j;
+            try { j = JSON.parse(txt); }
+            catch (e) { throw new Error('Servidor ainda não publicado nesta versão. Tente novamente em instantes.'); }
+            if (j && j.ok) { if (ok) ok(j.data); }
+            else {
+              var err = new Error((j && j.erro) || 'Erro no servidor.');
+              if (fail) fail(err);
+            }
+          })
+          .catch(function(e) {
+            if (fail) fail(e instanceof Error ? e : new Error(String(e)));
+          });
+        };
+      }
+    });
+  }
+  window.google = { script: { run: runner(null, null) } };
+})();
+</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ponto de Partida UBS · Painel do Profissional</title>
+<style>
+:root{--ink:#1f2a37;--mut:#5b6675;--line:#c9d1da;--brand:#0f766e;--brand2:#e6f4f1;--bg:#e9edf1;--paper:#fff}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);font:10pt/1.35 "Segoe UI",Roboto,Arial,sans-serif;color:var(--ink)}
+.topbar{background:var(--brand);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.topbar h1{margin:0;font-size:13pt;color:#fff}
+.tabs{display:flex;gap:8px}
+.tabs button{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--brand)}
+.bar{max-width:210mm;margin:10px auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:0 8px;font-size:10pt}
+.bar button{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+.bar button.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.scroll{overflow-x:auto;padding-bottom:20px}
+.page{width:210mm;height:297mm;margin:0 auto 12px;background:var(--paper);padding:9mm 10mm;display:flex;flex-direction:column;gap:3mm;overflow:hidden;box-shadow:0 2px 12px #0003;color:var(--ink)}
+.page h1{margin:0;font-size:16.5pt;letter-spacing:.3px;color:var(--brand)}
+.sub{font-size:8.5pt;color:var(--mut);font-weight:600;letter-spacing:.4px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:6mm;border-bottom:2.5px solid var(--brand);padding-bottom:2mm}
+.qr-head{display:flex;align-items:center;gap:2.5mm;border:1px solid var(--line);border-radius:2mm;padding:1.2mm 2mm;background:#fff}
+.qr-head svg{width:19mm;height:19mm;display:block;flex:none}
+.qr-head small{font-size:6.5pt;color:var(--mut);line-height:1.2;max-width:28mm}
+.page h2{margin:0;font-size:9.5pt;color:#fff;background:var(--brand);padding:1.2mm 3mm;border-radius:2mm;letter-spacing:.3px}
+.id{display:grid;grid-template-columns:1fr 1fr;gap:2mm 5mm;font-size:9.5pt}
+.id .full{grid-column:1/-1}.fld{display:flex;align-items:center;gap:2mm}.fld b{white-space:nowrap}
+input[type=text],input[type=date]{font:inherit;color:inherit;border:0;border-bottom:1px solid var(--ink);background:transparent;padding:1px 3px;min-width:0;width:100%;outline:none}
+.chips{display:flex;gap:2mm;flex-wrap:wrap}.chip input{display:none}
+.chip span{display:inline-block;border:1.3px solid var(--brand);border-radius:5mm;padding:.7mm 3mm;cursor:pointer;font-size:9pt;font-weight:600;color:var(--brand)}
+.chip input:checked+span{background:var(--brand);color:#fff}
+.rule{border:1.5px solid var(--brand);background:var(--brand2);border-radius:2mm;padding:1.8mm 3mm;font-size:8.8pt;color:#1f2a37}
+.rule b{color:var(--brand)}
+.borg{display:grid;grid-template-columns:repeat(10,1fr);gap:1mm}
+.borg div{color:#fff;text-align:center;border-radius:1.5mm;padding:1.3mm 0;font-weight:700;font-size:12.5pt;line-height:1.1;text-shadow:0 1px 1px #0004}
+.borg small{display:block;font-size:6pt;font-weight:600;margin-top:.4mm}
+.zones{display:grid;grid-template-columns:3fr 3fr 4fr;gap:1mm;margin-top:1mm}
+.zones div{border-radius:1.5mm;padding:1.3mm 2mm;font-size:7.8pt;border:1.3px solid}
+.zones b{display:block;font-size:8.8pt}
+.ref{font-size:6.8pt;color:var(--mut);margin-top:.8mm;line-height:1.25}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:1.5mm}
+.steps div{border:1px solid var(--line);border-radius:2mm;padding:1.4mm 1.8mm;font-size:7.8pt;line-height:1.2}
+.steps b{display:block;color:var(--brand);font-size:8.2pt}
+.cardhint{font-size:8.3pt;color:var(--mut)}
+.sess{display:grid;grid-template-columns:repeat(10,1fr);gap:1.2mm}
+.cell{border:1.2px solid var(--ink);border-radius:2mm;padding:.8mm 1mm 1mm;text-align:center}
+.cell b{display:block;font-size:10.5pt;line-height:1.35}.cell.star{background:var(--brand2);border-color:var(--brand)}
+.cell input{font-size:7pt;text-align:center;padding:1px 0;border-bottom:1px solid var(--line)}
+.foot{margin-top:auto;font-size:7.4pt;color:var(--mut);text-align:center;border-top:1px solid var(--line);padding-top:1.3mm}
+.circ{display:grid;grid-template-columns:repeat(5,1fr);gap:3mm 2.8mm}
+.ph{display:flex;flex-direction:column;gap:1.6mm;min-width:0}.ph h2{font-size:7.8pt;padding:1.1mm 2mm}
+.row{display:grid;gap:2.8mm}
+.ex{display:flex;flex-direction:column;gap:1.1mm;min-width:0}
+.ex .sel{font:inherit;font-size:8.2pt;font-weight:600;width:100%;border:1.3px solid var(--brand);border-radius:1.5mm;padding:1mm;background:var(--brand2);color:#1f2a37}
+.nm{display:none;font-size:8.2pt;font-weight:700;line-height:1.2;min-height:7.5mm;border-bottom:1px solid var(--line);outline:none}
+.ex.own .nm{display:block;background:var(--brand2)}
+.draw{height:40mm;border:1.4px solid var(--ink);border-radius:2.5mm;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:1mm}.draw svg{width:100%;height:100%;display:block}
+.rep{display:flex;width:100%;height:100%;align-items:center;justify-content:center;gap:1mm}
+.rep img{max-width:49%;max-height:100%;object-fit:contain}.rep img:only-child{max-width:100%}
+.draw-txt{font-size:7.4pt;color:var(--mut);text-align:center;padding:2mm;line-height:1.25}
+.par{font-size:7.8pt;display:flex;align-items:center;gap:1.2mm}
+.ad{font-size:7.2pt;display:flex;gap:1.8mm;flex-wrap:wrap;align-items:center;min-height:3.8mm}
+.ad label{display:flex;align-items:center;gap:.6mm;cursor:pointer}.ad input{accent-color:var(--brand);width:3mm;height:3mm;margin:0}
+.notes{flex:1;width:100%;font:9pt/6.5mm "Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);padding:1mm 2.5mm;resize:none;outline:none;border:1.4px dashed var(--line);border-radius:2.5mm;background:repeating-linear-gradient(transparent 0 6.5mm,var(--line) 6.5mm calc(6.5mm + 1px))}
+.alert{border:1.5px solid #b91c1c;color:#7f1d1d;background:#fef2f2;border-radius:2mm;padding:1.8mm 3mm;font-size:8.3pt;font-weight:600}
+.wrap{max-width:860px;margin:14px auto;padding:0 12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:18pt;color:var(--brand)}.kpi span{font-size:8.5pt;color:var(--mut)}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:10px}
+.tbl th,.tbl td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.tbl th{color:var(--mut);font-size:8.5pt;text-transform:uppercase}
+.gate{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.gate[hidden]{display:none}
+.gate-box{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:380px;box-shadow:0 12px 30px #0004}
+.gate-box h2{margin:0 0 8px;color:var(--brand);font-size:13pt}
+.gate-box input{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px;font-size:11pt;margin:8px 0}
+.gate-box button{width:100%;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px;font-weight:700;cursor:pointer;font-size:10.5pt}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .topbar,.bar,#tabFreq,.gate{display:none!important}
+  .scroll{overflow:visible;padding:0}
+  .page{margin:0;box-shadow:none;break-after:page;page-break-after:always}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ex .sel,.hl{display:none!important}
+  .nm,.ex.own .nm{display:block;background:transparent}
+}
+</style></head><body>
+
+<div class="gate" id="gate" hidden>
+  <div class="gate-box">
+    <h2>Acesso Profissional UBS</h2>
+    <p id="gateTxt" style="margin:0;color:var(--mut);font-size:9.5pt">Digite a chave da equipe para abrir o gerador de Ficha A4.</p>
+    <input type="password" id="gatePwd" placeholder="Chave da equipe" onkeydown="if(event.key==='Enter')entrarAdmin()">
+    <button type="button" id="gateBtn" onclick="entrarAdmin()">Entrar</button>
+    <p id="gateErr" style="margin:8px 0 0;color:#b91c1c;font-size:9pt"></p>
+  </div>
+</div>
+
+<div class="topbar">
+  <h1>Ponto de Partida UBS · Painel do Profissional</h1>
+  <div class="tabs">
+    <button id="bFicha" class="on" onclick="verAba('ficha')">Montar e Imprimir Ficha A4</button>
+    <button id="bFreq" onclick="verAba('freq')">Frequência (Fora do Grupo)</button>
+  </div>
+</div>
+
+<div id="tabFicha">
+  <div class="bar">
+    <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <select id="selSalva" onchange="reabrirFichaSalva(this.value)" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:260px">
+        <option value="">📂 Reabrir ficha salva…</option>
+      </select>
+      <span id="salvaMsg" style="font-size:9pt;color:var(--brand);font-weight:600"></span>
+    </span>
+    <span style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="alt" onclick="salvarFicha(false)">💾 Salvar ficha</button>
+      <button class="alt" onclick="copiarLinkFicha()">Copiar link</button>
+      <button onclick="imprimirESalvar()">🖨️ Imprimir / PDF A4</button>
+    </span>
+  </div>
+  <div class="scroll">
+    <section class="page">
+      <div class="head">
+        <div>
+          <h1>PONTO DE PARTIDA: SEU MOVIMENTO</h1>
+          <div class="sub">FICHA DE AUTONOMIA | FRENTE — GUIA E CARTÃO DE 30 SESSÕES</div>
+        </div>
+        <div class="qr-head">
+          <div id="qrBox"></div>
+          <small><b>Vídeos no celular</b><br>Aponte a câmera para ver os vídeos e registrar seus treinos em casa.</small>
+        </div>
+      </div>
+      <div class="id">
+        <div class="fld full"><b>Nome / Apelido:</b><input type="text" id="nome"></div>
+        <div class="fld full"><b>UBS de referência:</b>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="ubs" value="Eldorado"><span>Eldorado</span></label>
+            <label class="chip"><input type="radio" name="ubs" value="Inamar"><span>Inamar</span></label>
+            <label class="chip"><input type="radio" name="ubs" value="Vila Paulina"><span>Vila Paulina</span></label>
+          </div>
+        </div>
+        <div class="fld"><b>Data de entrega:</b><input type="date" id="data" style="width:38mm"></div>
+        <div class="fld"><b>Profissional de Educação Física:</b><input type="text" id="prof" value="Luiz (eMulti)"></div>
+      </div>
+      <div class="rule"><b>REGRA DE OURO DA SEGURANÇA E DA AUTONOMIA</b><br>Este treino é sua ferramenta de saúde para fazer na UBS e em casa. Se em algum dia a dor aumentar ou o cansaço for grande, adapte o movimento para a opção na cadeira ou na parede, quando indicada. Não force a dor; mova-se dentro dos seus limites.</div>
+      <h2>COMO MEDIR O SEU ESFORÇO? | ESCALA DE ESFORÇO (BORG 1–10) E TESTE DA FALA</h2>
+      <div>
+        <div class="borg" id="borg"></div>
+        <div class="zones">
+          <div style="background:#eaf6e0;border-color:#7ac143"><b>LEVE | 1–3</b>Consigo cantar e conversar facilmente. Se estiver confortável, aumente um pouco o ritmo.</div>
+          <div style="background:#fff6d6;border-color:#f2c200"><b>MODERADO | 4–6</b>Consigo conversar, mas não cantar. Mantenha um ritmo confortável e controlado.</div>
+          <div style="background:#fde4e1;border-color:#e23b32"><b>INTENSO | 7–10</b>Fico muito ofegante ou não falo frases inteiras. Desacelere ou escolha uma adaptação mais leve.</div>
+        </div>
+        <div class="ref"><b>Referência:</b> Borg G. Psychophysical bases of perceived exertion. <i>Med Sci Sports Exerc</i>. 1982;14(5):377-81 (CR10 adaptada 1–10). Teste da fala (<i>talk test</i>): conversar confortavelmente indica esforço leve a moderado.</div>
+      </div>
+      <h2>A ESTRUTURA DO SEU TREINO — PASSO A PASSO</h2>
+      <div class="steps">
+        <div><b>1. MOBILIDADE</b>Prepare ombros e quadril.</div>
+        <div><b>2. CORE</b>Estabilidade do tronco.</div>
+        <div><b>3. COORDENATIVO</b>Coordenação e aquecimento.</div>
+        <div><b>4. FORÇA</b>Agachar, empurrar e puxar.</div>
+        <div><b>5. METABÓLICO</b>Movimento contínuo.</div>
+        <div><b>6. RELAXAMENTO</b>Respire e desacelere.</div>
+      </div>
+      <h2>MEU CARTÃO DE 30 SESSÕES</h2>
+      <div class="cardhint">Anote a <b>data</b> de cada treino realizado na UBS ou em casa. Ao completar 30 sessões, traga esta ficha para conversar sobre sua evolução e revisar os exercícios.</div>
+      <div class="sess" id="sess"></div>
+      <div class="foot">Projeto Ponto de Partida: Seu Movimento | eMulti — UBS Eldorado, Inamar e Vila Paulina</div>
+    </section>
+
+    <section class="page">
+      <div class="head"><div><h1>PONTO DE PARTIDA: SEU MOVIMENTO</h1><div class="sub">VERSO — CIRCUITO DE EXERCÍCIOS | Escolha o exercício em cada quadro, marque a adaptação e ajuste o parâmetro.</div></div></div>
+      <div class="circ" id="circ"></div>
+      <div class="alert">Interrompa o exercício diante de dor no peito, tontura importante ou falta de ar fora do habitual e procure orientação.</div>
+      <div class="foot">Projeto Ponto de Partida: Seu Movimento | eMulti — UBS Eldorado, Inamar e Vila Paulina</div>
+    </section>
+  </div>
+</div>
+
+<div id="tabFreq" hidden>
+  <div class="wrap">
+    <div class="kpis" id="kpis"></div>
+    <div class="box">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <b>Participantes e treinos fora do grupo (em casa vs. na UBS)</b>
+        <select id="fUbs" onchange="renderFreq()" style="padding:6px 10px;border:1px solid var(--line);border-radius:8px">
+          <option value="">Todas as UBS</option>
+          <option value="Eldorado">Eldorado</option>
+          <option value="Inamar">Inamar</option>
+          <option value="Vila Paulina">Vila Paulina</option>
+        </select>
+      </div>
+      <table class="tbl"><thead><tr><th>Participante</th><th>UBS</th><th>Em casa</th><th>Na UBS</th><th>Total (/30)</th><th>Último treino</th><th>Últimos exercícios feitos</th></tr></thead><tbody id="tbFreq"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Biblioteca de bonecos palito (SVG). Cada exercício = 1 ou 2 quadros lado a lado (início | fim). */
+(function(){
+var K=Math.PI/180,G=57,C="#1f2a37",GR="#9aa5b1",TL="#0f766e";
+function ad(p,a,l){return[p[0]+Math.cos(a*K)*l,p[1]+Math.sin(a*K)*l]}
+function J(o){
+ o=Object.assign({x:50,t:-90,h:0,A:[90,90],B:[90,90],L:[90,90],R:[90,90]},o);
+ var H=[o.x,0],j={H:H,N:ad(H,o.t,15),S:ad(H,o.t,13)};
+ if(o.c){var N=j.N,Q=ad(ad(H,o.t,7.5),o.t+90,2*o.c),u=13/15;j.Q=Q;j.S=[0,1].map(function(i){return(1-u)*(1-u)*H[i]+2*u*(1-u)*Q[i]+u*u*N[i]})}
+ j.D=ad(j.N,o.t+o.h,6);
+ ["A","B"].forEach(function(k){var e=ad(j.S,o[k][0],8);j["e"+k]=e;j["h"+k]=ad(e,o[k][1],8)});
+ ["L","R"].forEach(function(k){var e=ad(H,o[k][0],12);j["k"+k]=e;j["f"+k]=ad(e,o[k][1],12)});
+ var m=-1e9,k;for(k in j)m=Math.max(m,j[k][1]+(k=="D"?5:0));
+ for(k in j)j[k]=[j[k][0],j[k][1]+G-m];
+ return j}
+function seg(p1,p2,w,col){return'<path d="M'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+'L'+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" fill="none"/>'}
+function limb(a,b,c,w,col){var p='M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'L'+b[0].toFixed(1)+' '+b[1].toFixed(1)+'L'+c[0].toFixed(1)+' '+c[1].toFixed(1);return'<path d="'+p+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'}
+function torsoShape(j){
+ var dx=j.N[0]-j.H[0],dy=j.N[1]-j.H[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+ var ws=3.4,wh=2.6;
+ var s1=[j.S[0]+nx*ws,j.S[1]+ny*ws],s2=[j.S[0]-nx*ws,j.S[1]-ny*ws];
+ var h1=[j.H[0]+nx*wh,j.H[1]+ny*wh],h2=[j.H[0]-nx*wh,j.H[1]-ny*wh];
+ if(j.Q){
+  var q1=[j.Q[0]+nx*2.9,j.Q[1]+ny*2.9],q2=[j.Q[0]-nx*2.9,j.Q[1]-ny*2.9];
+  return'<path d="M'+h1[0].toFixed(1)+' '+h1[1].toFixed(1)+'Q'+q1[0].toFixed(1)+' '+q1[1].toFixed(1)+' '+s1[0].toFixed(1)+' '+s1[1].toFixed(1)+'L'+s2[0].toFixed(1)+' '+s2[1].toFixed(1)+'Q'+q2[0].toFixed(1)+' '+q2[1].toFixed(1)+' '+h2[0].toFixed(1)+' '+h2[1].toFixed(1)+'Z" fill="'+TL+'" stroke="'+C+'" stroke-width="1.2" stroke-linejoin="round"/>';
+ }
+ return'<path d="M'+h1[0].toFixed(1)+' '+h1[1].toFixed(1)+'L'+s1[0].toFixed(1)+' '+s1[1].toFixed(1)+'L'+s2[0].toFixed(1)+' '+s2[1].toFixed(1)+'L'+h2[0].toFixed(1)+' '+h2[1].toFixed(1)+'Z" fill="'+TL+'" stroke="'+C+'" stroke-width="1.2" stroke-linejoin="round"/>';
+}
+function fig(o){var j=J(o);
+ var shoe=function(p,col){return'<ellipse cx="'+p[0].toFixed(1)+'" cy="'+(p[1]-0.5).toFixed(1)+'" rx="2.8" ry="1.3" fill="'+col+'" stroke="'+C+'" stroke-width=".9"/>'};
+ return'<path d="M6 '+G+'H94" stroke="#cbd5e1" stroke-width="1" fill="none"/>'+(o.b?o.b(j):"")+
+ limb(j.H,j.kR,j.fR,3.0,"#94a3b8")+shoe(j.fR,"#cbd5e1")+
+ limb(j.S,j.eB,j.hB,2.3,"#94a3b8")+
+ torsoShape(j)+
+ limb(j.H,j.kL,j.fL,3.2,"#334155")+shoe(j.fL,"#334155")+
+ limb(j.S,j.eA,j.hA,2.5,C)+
+ '<circle cx="'+j.D[0].toFixed(1)+'" cy="'+j.D[1].toFixed(1)+'" r="4.6" fill="#f8fafc" stroke="'+C+'" stroke-width="1.5"/>'+
+ (o.p?o.p(j):"")}
+function svg(F){
+ if(F.length==1)return'<svg viewBox="0 0 100 66" xmlns="http://www.w3.org/2000/svg"><g transform="translate(0 3)">'+fig(F[0])+'</g></svg>';
+ var s='<svg viewBox="0 0 184 68" xmlns="http://www.w3.org/2000/svg">';
+ s+='<g transform="translate(-4 4)">'+fig(F[0])+'</g>';
+ s+='<path d="M92 6V62" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2.5 2.5"/>';
+ s+='<g transform="translate(88 4)">'+fig(F[1])+'</g>';
+ return s+'</svg>';
+}
+function W(x){return function(){return'<path d="M'+x+' 3V57" stroke="'+GR+'" stroke-width="3" fill="none"/>'}}
+function CH(x){return function(){return'<path d="M'+(x-5)+' 46.5H'+(x+15)+'M'+(x-5)+' 46.5V57M'+(x+15)+' 46.5V57M'+(x-5)+' 46.5V27" stroke="'+GR+'" stroke-width="2" fill="none" stroke-linecap="round"/>'}}
+function WT(two){return function(j){var r=function(p){return'<rect x="'+(p[0]-2.5)+'" y="'+(p[1]-4)+'" width="5" height="8" rx="1.6" fill="#fff" stroke="'+TL+'" stroke-width="1.6"/>'};return r(j.hA)+(two?r(j.hB):"")}}
+function BAR(j){return'<path d="M'+j.hA.join(' ')+'L'+j.hB.join(' ')+'" stroke="'+TL+'" stroke-width="2.4" stroke-linecap="round"/>'}
+function BAND(j){var y=j.S[1];return'<path d="M'+j.hA.join(' ')+'L96 '+y+'" stroke="'+TL+'" stroke-width="1.4" stroke-dasharray="3 1.5" fill="none"/><circle cx="96" cy="'+y+'" r="1.6" fill="'+TL+'"/>'}
+function DOT(j){return'<circle cx="'+j.hA[0]+'" cy="'+j.hA[1]+'" r="2" fill="'+TL+'"/>'}
+var fwd={A:[0,0],B:[0,0]},fr0={A:[80,85],B:[100,95],L:[95,95],R:[85,85]};
+function m(a,b){return Object.assign({},a,b)}
+var wp1={x:58,t:-70,A:[-5,-5],B:[-5,-5],L:[110,110],R:[110,110],b:W(81)};
+var seat={x:40,t:-88,L:[0,90],R:[0,90],b:CH(40)};
+var wk=[{R:[-10,85],B:[30,-50],A:[110,100]},{L:[-10,85],A:[30,-50],B:[110,100]}];
+var P={
+agl:[m(fwd,{}),m(fwd,{x:42,t:-62,L:[12,105],R:[12,105]})],
+agg:[{A:[80,-10],B:[80,-10],p:WT(0)},{x:42,t:-62,A:[80,-10],B:[80,-10],L:[12,105],R:[12,105],p:WT(0)}],
+sen:[m(fwd,m(seat,{})),m(fwd,{x:52,b:CH(40)})],
+apa:[m(fwd,{x:33,L:[0,90],R:[0,90],b:W(30)})],
+afu:[m(fwd,{x:58,b:W(76)}),m(fwd,{x:58,L:[0,90],R:[105,170],b:W(76)})],
+pla:[{A:[75,80],B:[105,100]},{x:54,A:[75,80],B:[105,100],R:[20,100],L:[138,138]}],
+pon:[{x:60,t:180,A:[-20,-20],B:[-20,-20],L:[-50,60],R:[-50,60]},{x:60,t:160,A:[-5,-5],B:[-5,-5],L:[-25,75],R:[-25,75]}],
+sti:[{A:[80,95],B:[80,95],p:DOT},{x:45,t:-25,A:[95,95],B:[95,95],L:[70,85],R:[70,85],p:DOT}],
+eqp:[m(fwd,{x:55,b:W(73)}),m(fwd,{x:55,t:-85,R:[125,125],b:W(73)})],
+fpa:[wp1,{x:62.7,t:-58,A:[19,-69],B:[19,-69],L:[122,122],R:[122,122],b:W(81)}],
+epa:[wp1],
+fjo:[{x:48,t:-40,L:[140,-150],R:[140,-150]},{x:53,t:-12,A:[150,95],B:[150,95],L:[168,-150],R:[168,-150]}],
+pra:[{x:62,t:-25,L:[155,155],R:[155,155]}],
+per:[{x:35,t:0,A:[90,90],B:[0,0],L:[90,180],R:[170,170]}],
+abd:[{x:55,t:180,A:[-20,-20],B:[-20,-20],L:[-50,60],R:[-50,60]},{x:55,t:205,A:[-30,-30],B:[-30,-30],L:[-50,60],R:[-50,60]}],
+sup:[{x:60,t:-6,h:-8,A:[-8,-8],B:[-8,-8],L:[172,172],R:[172,172]}],
+mse:[m(seat,{A:[70,10],B:[70,10],R:[-30,60]})],
+mar:wk,
+pol:[fr0,{A:[-55,-55],B:[235,235],L:[115,115],R:[65,65]}],
+soc:[{t:-88,A:[0,0],B:[100,-125],L:[110,95],R:[60,90]},{t:-88,B:[0,0],A:[100,-125],L:[110,95],R:[60,90]}],
+dgr:[m(fr0,{A:[0,-90],B:[180,270],p:WT(1)}),m(fr0,{A:[-65,-80],B:[245,260],p:WT(1)})],
+dw:[m(fr0,{A:[40,-60],B:[140,240],p:BAR}),m(fr0,{A:[-60,-65],B:[240,245],p:BAR})],
+res:[m(seat,{A:[0,0],B:[0,0],p:BAND}),m(seat,{A:[165,0],B:[165,0],p:BAND})],
+rcg:[{x:46,t:-30,A:[92,92],B:[92,92],L:[75,95],R:[75,95],p:WT(0)},{x:46,t:-30,A:[160,85],B:[160,85],L:[75,95],R:[75,95],p:WT(0)}],
+pub:[m(fr0,{A:[-65,-65],B:[245,245],p:BAR}),m(fr0,{A:[30,-80],B:[150,260],p:BAR})],
+rab:[m(fr0,{p:BAR}),m(fr0,{A:[-30,100],B:[210,80],p:BAR})],
+abp:[m(fr0,{A:[-10,-10],B:[190,190]})],
+alp:[{x:56,A:[-15,-15],b:W(73)}],
+alc:[{x:40,t:-65,A:[25,25],B:[25,25],L:[0,90],R:[5,5],b:CH(40)}],
+equ:[m(fwd,{x:55,R:[-5,80],b:W(73)})]
+};
+var M={"Agachamento livre":"agl","Agachamento com galão":"agg","Sentar e levantar da cadeira":"sen","Agachamento na parede":"apa","Afundo com apoio":"afu","Passada lateral":"pla","Ponte (elevação de quadril)":"pon","Stiff com bastão":"sti","Extensão de quadril em pé (apoio)":"eqp","Flexão na parede":"fpa","Empurrar a parede (isometria)":"epa","Flexão com joelhos no solo":"fjo","Prancha alta":"pra","Perdigueiro alternado":"per","Abdominal supra (curto)":"abd","Extensão de coluna (superman)":"sup","Marcha sentada (joelhos alternados)":"mse","Marcha no lugar":"mar","Skipping baixo (marcha rápida)":"mar","Marcha com braços opostos":"mar","Polichinelo sem impacto":"pol","Socos no ar (boxe leve)":"soc","Desenvolvimento com garrafas":"dgr","Desenvolvimento em W com elástico":"dw","Remada com elástico (sentado)":"res","Remada curvada com galão":"rcg","Puxada com bastão ou elástico":"pub","Remada alta com bastão":"rab","Abrir o peito (extensão torácica)":"abp","Alongar o peitoral na parede":"alp","Alongar a parte de trás da coxa":"alc","Equilíbrio em um pé (com apoio)":"equ"};
+function ARC(cx,cy,r,a0,a1,ry){ry=ry||r;var f=function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1)},
+ pt=function(a){return[cx+r*Math.cos(a*K),cy+ry*Math.sin(a*K)]},d=a1>a0?1:-1,p0=pt(a0),p1=pt(a1),
+ t=Math.atan2(ry*Math.cos(a1*K)*d,-r*Math.sin(a1*K)*d)/K,tp=ad(p1,t,2.6),b1=ad(p1,t+90,1.8),b2=ad(p1,t-90,1.8);
+ return'<path d="M'+f(p0)+'A'+r+' '+ry+' 0 '+(Math.abs(a1-a0)>180?1:0)+' '+(d>0?1:0)+' '+f(p1)+'" stroke="'+TL+'" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M'+f(b1)+'L'+f(tp)+'L'+f(b2)+'Z" fill="'+TL+'"/>'}
+function BEN(x){return function(){return'<path d="M'+(x-2)+' 46.5H'+(x+18)+'M'+x+' 46.5V57M'+(x+16)+' 46.5V57" stroke="'+GR+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'}}
+function STP(x,w,h){return function(){return'<rect x="'+x+'" y="'+(G-h)+'" width="'+w+'" height="'+h+'" fill="#e6f4f1" stroke="'+GR+'" stroke-width="1.4"/>'}}
+function TK(xs,h){return function(){return xs.map(function(x){return'<path d="M'+x+' '+(G-h)+'V'+G+'" stroke="'+TL+'" stroke-width="1.6" stroke-linecap="round"/>'}).join("")}}
+function DR(){return function(){return[8,84].map(function(x){return'<path d="M'+x+' 57V18H'+(x+8)+'V57" stroke="'+GR+'" stroke-width="2" fill="none" stroke-linejoin="round"/>'}).join("")}}
+function MAT(j){return'<rect x="6" y="'+(j.S[1]-14)+'" width="88" height="34" rx="3" fill="#e6f4f1" stroke="#c9d1da"/>'}
+function AR(x1,x2,y){var s=x2>x1?1:-1;return'<path d="M'+x1+' '+y+'H'+x2+'M'+(x2-2.5*s)+' '+(y-2)+'L'+x2+' '+y+'L'+(x2-2.5*s)+' '+(y+2)+'" stroke="'+TL+'" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}
+var hip={A:[35,111],B:[145,69],L:[95,95],R:[85,85]},bow=[m(fwd,{}),m(fwd,{x:44,t:-22,A:[100,100],B:[100,100]})],
+ qd={x:30,t:-12,A:[90,90],B:[90,90],L:[90,180],R:[90,180]};
+Object.assign(P,{
+cos:[m(fr0,{A:[0,0],B:[180,180],p:function(j){return ARC(j.hA[0]+1,j.hA[1]-5,4,60,330)+ARC(j.hB[0]-1,j.hB[1]-5,4,120,-150)}})],
+cqu:[m(hip,{p:function(j){return ARC(j.H[0],j.H[1],10,200,500,5)}})],
+rpe:[{t:-84,h:15,c:-2,A:[5,5],B:[5,5]},{t:-92,h:-6,c:1.5,A:[115,5],B:[115,5]}],
+gva:[m(qd,{c:-4,h:50}),m(qd,{c:4,h:-40})],
+rtl:[{x:62,t:180,A:[90,90],B:[90,90],L:[90,0],R:[90,0],b:MAT},{x:62,t:180,A:[-90,-90],B:[90,90],L:[90,0],R:[90,0],b:MAT,p:function(j){return ARC(j.S[0],j.S[1],14,90,270)}}],
+dci:[{x:56,t:180,A:[10,10],B:[10,10],L:[-90,0],R:[-50,70],p:function(j){return ARC(j.kL[0]+4,j.kL[1]-4,4,60,330)}}],
+sab:[{x:46,t:-90,A:[-20,-20],B:[-20,-20],L:[10,95],R:[80,175]},{x:54,t:-90,A:[-20,-20],B:[-20,-20],L:[35,95],R:[100,175]}],
+bpe:[{x:46,t:-90,A:[0,0],B:[0,0],L:[90,90],R:[40,40],b:W(62)},{x:46,t:-90,A:[0,0],B:[0,0],L:[90,90],R:[125,125],b:W(62)}],
+rev:bow,
+anr:[m(fr0,{A:[50,150],B:[130,30],p:BAND})],
+twi:[m(seat,{A:[20,-170],B:[20,-170],p:function(j){return ARC(j.S[0]+1,j.S[1]+3,9,200,340,3)}})],
+cco:[m(wk[0],{p:function(){return AR(10,28,10)}}),{L:[100,100],R:[65,65],A:[80,85],B:[100,95],p:function(){return AR(72,90,10)+AR(28,10,16)}}],
+plt:[{L:[95,95],R:[65,65],A:[80,85],B:[100,95]},{x:56,t:-60,L:[95,95],R:[50,75],A:[100,100],B:[80,80]}],
+cru:[m(wk[0],{b:TK([14,34,54,74],4)}),m(wk[1],{b:TK([14,34,54,74],4)})],
+esc:[{x:46,L:[0,90],R:[90,90],B:[30,-50],A:[110,100],b:TK([20,32,44,56,68,80],3)},{x:46,R:[0,90],L:[90,90],A:[30,-50],B:[110,100],b:TK([20,32,44,56,68,80],3)}],
+fcb:[{x:40,t:-46,L:[134,134],R:[134,134],A:[90,90],B:[90,90],b:BEN(47)},{x:44.1,t:-30,L:[150,150],R:[150,150],A:[180,78],B:[180,78],b:BEN(47)}],
+red:[m(seat,{A:[0,0],B:[0,0],p:BAND}),m(seat,{A:[100,0],B:[100,0],p:BAND})],
+cri:[m(fr0,{A:[60,150],B:[120,30],p:BAR}),m(fr0,{A:[0,0],B:[180,180],p:BAR})],
+deg:[{x:30,t:-90,A:[-5,-5],B:[-5,-5],L:[90,90],R:[40,59],b:STP(41,24,6)},{x:38,t:-80,A:[20,20],B:[20,20],L:[92,92],R:[32,103],b:STP(41,24,6)}],
+dpp:[m(wk[0],{b:DR()}),m(wk[1],{b:DR()})],
+rsp:[m(seat,{A:[90,0],B:[90,0],p:function(j){return ARC(j.S[0]+10,j.S[1]+8,5,-70,70)}}),m(seat,{t:-92,A:[90,0],B:[90,0],p:function(j){return ARC(j.S[0]+10,j.S[1]+8,5,-70,70)+ARC(j.S[0]+14,j.S[1]+8,7,-60,60)}})],
+sop:[m(fr0,{h:25,A:[80,85],B:[100,95]}),m(fr0,{h:-25,A:[80,85],B:[100,95]})]
+});
+Object.assign(M,{"Círculos de ombros":"cos","Círculos de quadril":"cqu","Retração e protração de escápulas":"rpe","Gato-vaca (apoio na parede ou cadeira)":"gva","Rotação de tronco (livro aberto)":"rtl","Deitado: circundução de quadril":"dci","Semi-ajoelhado: balanço à frente e atrás":"sab","Balanço de perna (frente e lado)":"bpe","Reverência (mãos descendo pelas pernas)":"rev","Anti-rotação com elástico":"anr","Twist (rotação sentado)":"twi","Caminhada coordenada (frente, lado, trás)":"cco","Passos laterais tocando o chão":"plt","Cruzar linhas marcadas no chão":"cru","Escada de agilidade":"esc","Flexão na cadeira firme / bancada":"fcb","Remada em dupla com elástico":"red","Crucifixo invertido com elástico":"cri","Sobe e desce no degrau":"deg","Deslocamento porta a porta":"dpp","Respiração profunda":"rsp","Soltura de ombros e pescoço":"sop","Caminhada lenta":"mar"});
+Object.assign(P,{
+cruz:[m(fr0,{A:[0,0],B:[180,180]})],
+abf:[m(fr0,{A:[0,0],B:[180,180]}),m(fr0,{A:[0,0],B:[0,0]})],
+ele:[m(fr0,{}),m(fr0,{A:[-65,-80],B:[245,260]})],
+vas:[m(fr0,{A:[-65,-65],B:[245,245],p:BAR})],
+rv:[m(fr0,{A:[0,0],B:[180,180],p:BAR})],
+lat:[m(fr0,{t:-105}),m(fr0,{t:-75})],
+enc:[m(fr0,{}),m(fr0,{A:[70,75],B:[110,105]})],
+cot:[m(fr0,{A:[0,-90],B:[180,270]}),m(fr0,{A:[0,-30],B:[180,210]})],
+tri:[m(fr0,{A:[-75,115],B:[100,95]})],
+evf:[m(fr0,{A:[0,0],B:[0,0],p:BAR}),m(fr0,{A:[-80,-80],B:[260,260],p:BAR})],
+rcv:[{x:46,t:-30,A:[92,92],B:[92,92],L:[75,95],R:[75,95],p:BAR},{x:46,t:-30,A:[160,85],B:[160,85],L:[75,95],R:[75,95],p:BAR}]
+});
+Object.assign(M,{"Rotação de pescoço lenta":"sop","Inclinação lateral do pescoço":"sop","Círculos de braços (em cruz)":"cruz","Abrir e fechar os braços":"abf","Elevar e baixar os braços":"ele","Extensão torácica com cabo de vassoura":"vas","Rotação de tronco com cabo de vassoura":"rv","Inclinação lateral de tronco":"lat","Encolher e soltar os ombros":"enc","Círculos de cotovelos":"cot","Gato-vaca no solo (quatro apoios)":"gva","Anjo na parede (braços sobem e descem)":"ele","Alongar tríceps (cotovelo atrás da cabeça)":"tri","Mobilidade de tornozelo na parede":"afu","Rolar a coluna (descer vértebra a vértebra)":"rev","Cócoras com apoio":"agl","Elevação de joelho em pé (marcha alta)":"mar","Chute suave à frente":"bpe","Abdução de perna em pé":"bpe","Círculos de joelhos":"cqu","Torção de quadril deitado (joelhos de lado)":"rtl","Joelho ao peito deitado":"dci","Quadril em oito (círculos amplos)":"cqu","Afundo baixo com apoio (abrir o quadril)":"afu","Passo lateral com giro de quadril":"plt","Balanço de pernas para frente e trás":"bpe","Ponte com um pé apoiado":"pon","Alongar quadril sentado (tornozelo no joelho)":"mse","Prancha baixa (antebraços)":"pra","Bicho morto (braços e pernas alternados)":"abd","Abdominal infra (pernas elevadas)":"abd","Abdominal oblíquo (cotovelo ao joelho)":"abd","Elevação de pernas deitado":"abd","Superman alternado (braço e perna)":"sup","Bom-dia com cabo de vassoura":"sti","Prancha alta com toque no ombro":"pra","Escalador lento":"pra","Abdominal na cadeira (joelhos ao peito)":"mse","Inclinação lateral com cabo de vassoura":"lat","Marcha com joelho alto":"mar","Caminhada lateral":"plt","Caminhada para trás":"cco","Passo cruzado lento":"cru","Toque da mão no joelho oposto":"mar","Marcha com braços alternados à frente e atrás":"mar","Caminhar sobre uma linha (calcanhar-ponta)":"cru","Agachar e tocar o chão":"agl","Corda imaginária sem salto":"pol","Giro de 90 graus em pé":"cco","Marcha em quadrado (quatro cantos)":"cco","Jogo de reação (palmas e passo)":"soc","Balançar braços e pernas opostos":"mar","Equilíbrio em um pé com braços em cruz":"equ","Agachamento com pausa de 3 seg":"agl","Agachamento sumô (pés afastados)":"agl","Agachamento com cabo de vassoura à frente":"agl","Afundo estacionário":"afu","Subida no degrau":"deg","Sentar e levantar da cadeira com uma perna":"sen","Ponte unilateral":"pon","Ponte com pés na cadeira":"pon","Flexão na parede com mãos afastadas":"fpa","Flexão na parede com pausa":"fpa","Flexão inclinada no degrau":"fcb","Flexão com joelhos no solo e pausa":"fjo","Flexão na parede com mãos juntas":"fpa","Flexão lenta (3 seg descendo)":"fpa","Flexão na parede com toque no ombro":"fpa","Flexão em prancha completa":"pra","Empurrar a parede com um braço":"epa","Desenvolvimento com cabo de vassoura":"dw","Elevação à frente com cabo de vassoura":"evf","Desenvolvimento sentado com cabo de vassoura":"dw","Segurar o cabo de vassoura acima da cabeça":"vas","Empurrar as mãos uma contra a outra (isometria)":"ele","Remada com cabo de vassoura (inclinado)":"rcv","Remada com cabo de vassoura (pegada invertida)":"rcv","Y-T-W deitado de bruços":"sup","Remada isométrica sentado (puxar a cadeira)":"res","Retração escapular na parede":"rpe","Retração escapular deitado de bruços":"sup","Crucifixo invertido sem carga":"cri","Remada em prancha (cotovelo ao tronco)":"pra","Remada unilateral apoiada na cadeira":"rcg","Puxada com cabo de vassoura acima da cabeça":"pub","Extensão de braços atrás do corpo":"abp","Puxar o cabo de vassoura para baixo (isometria)":"pub","Agachar e levantar rápido":"sen","Polichinelo só com braços":"pol","Caminhada em círculo":"mar","Passo à frente e atrás":"cco","Afundo alternado sem salto":"afu","Bicicleta em pé (cotovelo ao joelho)":"mar","Esquiador (passos laterais com braços)":"plt","Boxe com sombra e esquiva":"soc","Agachamento com toque no chão":"agl","Ponte alternada (marcha deitado)":"pon","Prancha com toque no ombro":"pra","Alongar panturrilha na parede":"afu","Alongar quadríceps em pé (apoio)":"equ","Alongar tríceps":"tri","Alongar pescoço":"sop","Alongar costas (abraçar o corpo)":"abf","Alongar lateral do tronco":"lat","Alongar glúteo sentado":"mse","Alongar peitoral com mãos atrás":"abp","Joelhos ao peito deitado (alongar)":"dci","Torção suave deitado":"rtl","Respiração 4-6 (inspira 4, expira 6)":"rsp","Elevar os braços respirando":"ele","Alongar flexores do quadril (afundo baixo)":"afu","Alongar ombro cruzando o braço":"abf"});
+var UP=function(){return'<path d="M80 50V38M77.5 41L80 38L82.5 41" stroke="'+TL+'" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'};
+var lyg={x:30,t:180,A:[-20,-20],B:[-20,-20],L:[-50,60],R:[-50,60],b:MAT};
+Object.assign(P,{
+pap:[m(fr0,{A:[-30,-30],B:[210,210],p:BAR}),m(fr0,{A:[0,0],B:[180,180],p:BAR})],
+pas:[m(fr0,{A:[-65,-80],B:[245,260],p:BAR}),m(fr0,{A:[40,60],B:[140,120],p:BAR})],
+rex:[m(fr0,{A:[90,0],B:[90,180],p:BAR}),m(fr0,{A:[90,-40],B:[90,220],p:BAR})],
+hid:[m(qd,{}),m(qd,{R:[130,180]})],
+coi:[m(qd,{}),m(qd,{R:[180,270]})],
+cal:[m(fwd,{x:55,b:W(73),p:UP})],
+pls:[m(P.pra[0],{p:function(j){return ARC(j.H[0],j.H[1]-6,8,200,340,4)}})],
+abl:[m(lyg,{L:[0,0],R:[0,0]}),m(lyg,{L:[0,0],R:[-35,-35]})],
+toa:[m(P.sup[0],{}),m(P.sup[0],{A:[60,150],B:[60,150]})],
+pul:[m(lyg,{A:[180,180],B:[180,180],p:BAR}),m(lyg,{A:[-90,-90],B:[-90,-90],p:BAR})],
+esp:[wp1,m(wp1,{R:[20,100]})],
+cr2:[{x:28,t:-8,A:[0,0],B:[0,0],L:[15,180],R:[15,180]}],
+spn:[m(lyg,{A:[100,-90],B:[100,-90],p:WT(1)}),m(lyg,{A:[-90,-90],B:[-90,-90],p:WT(1)})],
+tera:[{x:34,t:-35,A:[95,95],B:[95,95],L:[70,95],R:[70,95],p:WT(1)},m(fr0,{p:WT(1)})],
+stw:[{x:45,t:-25,A:[95,95],B:[95,95],L:[70,85],R:[70,85],p:WT(1)},m(fr0,{p:WT(1)})],
+thr:[{x:42,t:-62,A:[80,-10],B:[80,-10],L:[12,105],R:[12,105],p:WT(1)},m(fr0,{A:[-65,-80],B:[245,260],p:WT(1)})],
+bur:[P.pra[0],m(fr0,{A:[-65,-80],B:[245,260]})],
+avp:[m(fr0,{}),{x:50,t:-90,A:[80,85],B:[100,95],L:[15,95],R:[125,170]}],
+asl:[P.agl[1],m(fr0,{A:[-65,-80],B:[245,260]})],
+pis:[m(fwd,{}),{x:25,t:-65,A:[0,0],B:[0,0],L:[15,110],R:[5,5]}],
+elt:[m(fr0,{p:WT(1)}),m(fr0,{A:[10,10],B:[170,170],p:WT(1)})],
+efr:[m(fr0,{p:WT(1)}),m(fr0,{A:[0,0],B:[0,0],p:WT(1)})],
+bic:[m(fr0,{p:WT(1)}),m(fr0,{A:[80,-10],B:[100,190],p:WT(1)})],
+swg:[{x:34,t:-35,A:[95,95],B:[95,95],L:[70,95],R:[70,95],p:WT(1)},{x:50,t:-88,A:[0,0],B:[0,0],L:[92,92],R:[92,92],p:WT(1)}],
+arr:[{x:34,t:-35,A:[95,95],B:[95,95],L:[70,95],R:[70,95],p:WT(0)},m(fr0,{A:[-65,-80],B:[245,260],p:WT(1)})]
+});
+Object.assign(M,{"Hidrante em quatro apoios":"hid","Coice em quatro apoios":"coi","Elevação de calcanhar e ponta de pé":"cal","Prancha lateral":"pls","Abdução de quadril deitado de lado":"abl","Remada no chão com toalha (arrastar)":"toa","Pullover com cabo de vassoura deitado":"pul","Escalador em pé na parede":"esp","Postura da criança":"cr2"});
+var GRP_DEF={me:"cos",mp:"cqu",core:"pra",co:"mar",mi:"agl",em:"fpa",pu:"rcg",mt:"mar",re:"rsp"};
+var KW_BON=[
+ [/agachamento.*parede/, "apa"],[/sentar.*cadeira/, "sen"],[/agachamento.*salto/, "asl"],[/agachamento.*pistol/, "pis"],[/agachamento.*goblet|agachamento.*galao|agachamento.*frontal/, "agg"],[/agachamento/, "agl"],
+ [/afundo|avanco|retrocesso|bulgaro/, "afu"],[/passada lateral/, "pla"],[/degrau|step/, "deg"],[/ponte|elevacao pelvica/, "pon"],[/stiff|terra/, "stw"],[/hidrante/, "hid"],[/coice/, "coi"],[/abducao.*deitado/, "abl"],[/panturrilha|calcanhar/, "cal"],
+ [/prancha lateral/, "pls"],[/prancha/, "pra"],[/perdigueiro|bird.?dog/, "per"],[/bicho morto|dead.?bug|abdominal|crunch/, "abd"],[/superman|paraquedista/, "sup"],[/twist/, "twi"],[/escalador/, "esp"],[/anti.?rotacao|pallof/, "anr"],
+ [/flexao.*parede/, "fpa"],[/flexao.*cadeira|flexao.*bancada|flexao.*inclinada/, "fcb"],[/flexao.*joelho/, "fjo"],[/flexao/, "fjo"],[/supino|crucifixo/, "spn"],[/desenvolvimento/, "dgr"],[/elevacao lateral/, "elt"],[/elevacao frontal/, "efr"],
+ [/remada.*elastico|remada.*sentad|remada.*baixa/, "res"],[/remada.*alta/, "rab"],[/remada/, "rcg"],[/puxada/, "pub"],[/rosca/, "bic"],[/face.?pull|crucifixo invertido/, "cri"],[/triceps/, "tri"],
+ [/kettlebell swing|swing/, "swg"],[/thruster|arremesso/, "thr"],[/burpee|sprawl/, "bur"],[/polichinelo/, "pol"],[/boxe|soco/, "soc"],[/marcha|skipping|caminhada/, "mar"],[/equilibrio/, "equ"],
+ [/gato.?vaca/, "gva"],[/livro aberto|torcao/, "rtl"],[/postura da crianca/, "cr2"],[/respiracao/, "rsp"],[/pescoco/, "sop"],[/alongar.*peitoral/, "alp"],[/alongar.*coxa|posteriores/, "alc"],[/ombro|escapula/, "cos"],[/quadril/, "cqu"]
+];
+function pick(ex){
+ if(!ex)return null;
+ if(ex.bon&&P[ex.bon])return ex.bon;
+ if(ex.nome&&M[ex.nome]&&P[M[ex.nome]])return M[ex.nome];
+ var n=String(ex.nome||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ for(var i=0;i<KW_BON.length;i++)if(KW_BON[i][0].test(n)&&P[KW_BON[i][1]])return KW_BON[i][1];
+ var g=(ex.grps&&ex.grps[0])||"";
+ return (g&&GRP_DEF[g]&&P[GRP_DEF[g]])?GRP_DEF[g]:"agl";
+}
+window.BP={P:P,M:M,svg:svg,pick:pick};
+})();
+</script>
+
+<script>
+const INIT = { url: "https://limiare.github.io/ponto-de-partida/", ubs: ['Eldorado', 'Inamar', 'Vila Paulina'], aut: false };
+const $ = i => document.getElementById(i);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const REPDB_U = 'https://exercise-dataset.com/images/flat/';
+let ADM_TOK = '';
+try { ADM_TOK = sessionStorage.getItem('ubs_adm_tok') || ''; } catch (e) {}
+
+(function(){const d=new Date(),p=n=>String(n).padStart(2,'0');$('data').value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())})();
+const cores=['#6dbb3a','#8cc63f','#b5d334','#dcdb2c','#f7cf26','#f9aa2b','#f48430','#ec5f31','#df3a33','#c2272d'];
+const txt=['Muito leve','Leve','Leve','Mod.','Mod.','Mod.','Intenso','Muito int.','Muito int.','Máximo'];
+$('borg').innerHTML=cores.map((c,i)=>`<div style="background:${c}">${i+1}<small>${txt[i]}</small></div>`).join('');
+let sh='';for(let i=1;i<=30;i++)sh+=`<div class="cell${i==30?' star':''}"><b>${i<10?'0'+i:i}${i==30?' ★':''}</b><input type="text" maxlength="8" placeholder="dd/mm/aa"></div>`;
+$('sess').innerHTML=sh;
+
+function card(n,k,idx){return `<div class="ex" data-k="${k}" data-idx="${idx}"><h3 style="margin:0;font-size:8.2pt;color:var(--brand)">${n}</h3><input type="text" class="sel" list="dl-${k}" placeholder="Pesquisar exercício…" autocomplete="off"><div class="nm"></div><div style="position:relative"><div class="draw"></div><label class="hl" style="position:absolute;top:.8mm;right:1mm;font-size:6.2pt;font-weight:700;color:#5b6675;cursor:pointer;display:flex;align-items:center;gap:.5mm;background:#fffc;border-radius:1mm;padding:0 .8mm"><input type="checkbox" class="hand" style="width:2.6mm;height:2.6mm;margin:0;accent-color:#0f766e">desenhar eu</label></div><div class="par"><b>Parâm.:</b><input type="text"></div><div class="ad"></div></div>`;}
+function ph(t,n,cs){return `<div class="ph" style="grid-column:span ${n}"><h2>${t}</h2><div class="row" style="grid-template-columns:repeat(${n},1fr)">${cs.join('')}</div></div>`;}
+$('circ').innerHTML=
+  ph('FASE 1: MOBILIDADE',2,[card('1.1 Cintura escapular','me',0),card('1.2 Cintura pélvica','mp',1)])+
+  ph('FASE 2: CORE — controle do tronco',3,[card('2.1 Core','core',2),card('2.2 Core','core',3),card('2.3 Core','core',4)])+
+  ph('FASE 3: COORDENATIVO',1,[card('3.1 Aquecimento geral','co',5)])+
+  ph('FASE 4: FORÇA — inferiores, empurrar e puxar',3,[card('4.1 Membros inferiores','mi',6),card('4.2 Empurrar','em',7),card('4.3 Puxar','pu',8)])+
+  ph('FASE 5: METABÓLICO',1,[card('5.1 Circuito','mt',9)])+
+  ph('FASE 6: RELAXAMENTO',1,[card('6.1 Volta à calma','re',10)])+
+  '<div class="ph" style="grid-column:span 4"><h2>OBSERVAÇÕES DO PROFISSIONAL</h2><textarea class="notes" id="obsProf" placeholder="Orientações, cuidados ou adaptações específicas..."></textarea></div>';
+
+const D = { exs: [], porNome: {}, resumo: [], fichas: [], totais: {} };
+const SELS = Array(11).fill('');
+
+function verAba(a) {
+  $('tabFicha').hidden = a !== 'ficha';
+  $('tabFreq').hidden = a !== 'freq';
+  $('bFicha').classList.toggle('on', a === 'ficha');
+  $('bFreq').classList.toggle('on', a === 'freq');
+}
+function linkFichaAtual() {
+  const base = String(INIT.url || '').split('?')[0];
+  const cods = SELS.filter(Boolean);
+  return cods.length ? (base + '?f=' + cods.join(',')) : base;
+}
+function copiarLinkFicha() {
+  const u = linkFichaAtual();
+  if (!u) return alert('Implante o app da Web primeiro para gerar o link.');
+  if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => alert('Link copiado!\n' + u));
+  else prompt('Copie o link:', u);
+}
+
+const QR=(function(){
+  const EXP=new Uint8Array(512),LOG=new Uint8Array(256);let v=1;
+  for(let i=0;i<255;i++){EXP[i]=v;LOG[v]=i;v=v<<1;if(v&256)v^=285}for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  function rsPoly(n){let p=[1];for(let i=0;i<n;i++){const q=[1,EXP[i]],r=new Array(p.length+1).fill(0);for(let a=0;a<p.length;a++)for(let b=0;b<2;b++)r[a+b]^=mul(p[a],q[b]);p=r}return p}
+  function rsEcc(data,n){const gen=rsPoly(n),res=data.concat(new Array(n).fill(0));for(let i=0;i<data.length;i++){const c=res[i];if(!c)continue;for(let j=0;j<gen.length;j++)res[i+j]^=mul(gen[j],c)}return res.slice(data.length)}
+  const SPEC=[null,[26,7,1],[44,10,1],[70,15,1],[100,20,1],[134,26,1],[172,18,2],[196,20,2],[242,24,2],[292,30,2],[346,18,4]];
+  const ALIGN=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  function svg(text){
+    const bytes=[...new TextEncoder().encode(String(text||''))];
+    let ver=1;while(ver<=10){const s=SPEC[ver],cap=s[0]-s[1]*s[2],hd=ver<10?2:3;if(bytes.length+hd<=cap)break;ver++}
+    if(ver>10)return '<svg viewBox="0 0 21 21"><text x="1" y="12" font-size="3">URL longa</text></svg>';
+    const [tot,ec,blks]=SPEC[ver],cap=tot-ec*blks,sz=ver*4+17;
+    const bits=[];const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>i)&1)};
+    push(4,4);push(bytes.length,ver<10?8:16);bytes.forEach(b=>push(b,8));
+    for(let i=0;i<4&&bits.length<cap*8;i++)bits.push(0);
+    while(bits.length%8)bits.push(0);
+    const cw=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];cw.push(b)}
+    for(let p=0;cw.length<cap;p++)cw.push(p&1?17:236);
+    const dBlks=[],eBlks=[],base=Math.floor(cap/blks),rem=cap%blks;let off=0;
+    for(let b=0;b<blks;b++){const len=base+(b>=blks-rem?1:0),sl=cw.slice(off,off+len);off+=len;dBlks.push(sl);eBlks.push(rsEcc(sl,ec))}
+    const stream=[];
+    for(let i=0;i<base+1;i++)dBlks.forEach(b=>{if(i<b.length)stream.push(b[i])});
+    for(let i=0;i<ec;i++)eBlks.forEach(b=>stream.push(b[i]));
+    const m=Array.from({length:sz},()=>new Int8Array(sz)),res=Array.from({length:sz},()=>new Uint8Array(sz));
+    const set=(r,c,val)=>{if(r>=0&&r<sz&&c>=0&&c<sz){m[r][c]=val?1:0;res[r][c]=1}};
+    const finder=(r0,c0)=>{for(let r=-1;r<=7;r++)for(let c=-1;c<=7;c++){const inside=r>=0&&r<=6&&c>=0&&c<=6;set(r0+r,c0+c,inside&&(r==0||r==6||c==0||c==6||(r>=2&&r<=4&&c>=2&&c<=4)))}};
+    finder(0,0);finder(0,sz-7);finder(sz-7,0);
+    for(let i=8;i<sz-8;i++){set(6,i,!(i&1));set(i,6,!(i&1))}
+    const al=ALIGN[ver];for(let a of al)for(let b of al){if(res[a][b])continue;for(let r=-2;r<=2;r++)for(let c=-2;c<=2;c++)set(a+r,b+c,Math.abs(r)==2||Math.abs(c)==2||(!r&&!c))}
+    for(let i=0;i<9;i++){if(!res[8][i])res[8][i]=1;if(!res[i][8])res[i][8]=1}
+    for(let i=0;i<8;i++){res[8][sz-1-i]=1;res[sz-1-i][8]=1}
+    set(sz-8,8,1);
+    if(ver>=7){let vbit=ver<<12,g=0x1f25;for(let i=5;i>=0;i--)if((vbit>>(i+12))&1)vbit^=g<<i;vbit=(ver<<12)|vbit;for(let i=0;i<18;i++){const r=Math.floor(i/3),c=sz-11+(i%3),b=(vbit>>i)&1;set(r,c,b);set(c,r,b)}}
+    let bi=0,up=true;
+    for(let c=sz-1;c>0;c-=2){if(c==6)c--;for(let k=0;k<sz;k++){const r=up?sz-1-k:k;for(let dc=0;dc<2;dc++){const cc=c-dc;if(!res[r][cc]){const bit=bi<stream.length*8?(stream[bi>>3]>>(7-(bi&7)))&1:0;bi++;m[r][cc]=bit^((r+cc)%2===0?1:0)}}};up=!up}
+    const fmt=0x77c4;
+    for(let i=0;i<6;i++){m[8][i]=(fmt>>(14-i))&1;m[sz-1-i][8]=(fmt>>(14-i))&1}
+    m[8][7]=(fmt>>8)&1;m[8][8]=(fmt>>7)&1;m[7][8]=(fmt>>6)&1;
+    m[sz-7][8]=(fmt>>8)&1;
+    for(let i=0;i<6;i++){m[5-i][8]=(fmt>>(5-i))&1;m[8][sz-6+i]=(fmt>>(5-i))&1}
+    m[8][sz-8]=(fmt>>7)&1;m[8][sz-7]=(fmt>>6)&1;
+    let d='';for(let r=0;r<sz;r++)for(let c=0;c<sz;c++)if(m[r][c])d+=`M${c+2},${r+2}h1v1h-1z`;
+    return `<svg viewBox="0 0 ${sz+4} ${sz+4}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#1f2a37"/></svg>`;
+  }
+  return { svg };
+})();
+
+function atualizarQR() { const u = linkFichaAtual(); $('qrBox').innerHTML = u ? QR.svg(u) : ''; }
+function popularDatalists() {
+  ['me','mp','core','co','mi','em','pu','mt','re'].forEach(k => {
+    let dl = $('dl-' + k);
+    if (!dl) { dl = document.createElement('datalist'); dl.id = 'dl-' + k; document.body.appendChild(dl); }
+    dl.innerHTML = D.exs.filter(x => x.grps.indexOf(k) >= 0).map(x => `<option value="${esc(x.nome)}"></option>`).join('');
+  });
+}
+function desenhar(cardEl, ex) {
+  const box = cardEl.querySelector('.draw');
+  if (cardEl.querySelector('.hand').checked || !ex) { box.innerHTML = ''; return; }
+  const bKey = (window.BP && BP.pick) ? BP.pick(ex) : (ex.bon || '');
+  if (ex.img) box.innerHTML = `<div class="rep"><img src="${esc(ex.img)}" alt="" data-bon="${esc(bKey)}" data-obs="${esc(ex.obs || ex.nome)}" onerror="repErr(this)"></div>`;
+  else if (ex.rep) box.innerHTML = `<div class="rep"><img src="${REPDB_U + esc(ex.rep)}-start.webp" alt="" data-rep="${esc(ex.rep)}" data-bon="${esc(bKey)}" data-obs="${esc(ex.obs || ex.nome)}" onerror="repErr(this)"><img src="${REPDB_U + esc(ex.rep)}-peak.webp" alt="" onerror="this.remove()"></div>`;
+  else if (bKey && window.BP && BP.P[bKey]) box.innerHTML = BP.svg(BP.P[bKey]);
+  else box.innerHTML = `<div class="draw-txt">${esc(ex.obs || ex.nome)}</div>`;
+}
+function repErr(img) {
+  if (img.dataset.rep && !img.dataset.m) { img.dataset.m = '1'; img.src = REPDB_U + img.dataset.rep + '-main.webp'; return; }
+  const draw = img.closest('.draw'); if (!draw) return;
+  const b = img.dataset.bon;
+  draw.innerHTML = (b && window.BP && BP.P[b]) ? BP.svg(BP.P[b]) : `<div class="draw-txt">${esc(img.dataset.obs || '')}</div>`;
+}
+function sugerirParam(ex, grp) {
+  if (ex && ex.par) return ex.par;
+  const n = String((ex && ex.nome) || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const g = grp || (ex && ex.grps && ex.grps[0]) || '';
+  if (g === 'me' || g === 'mp') return '2 x 8–10';
+  if (g === 'core') return /prancha|isometr|sustent|hold/.test(n) ? '2 x 20–30 seg' : '2 x 8–12';
+  if (g === 'co') return /equilibrio|unipodal|um pe/.test(n) ? '2 x 20–30 seg cada lado' : '2 x 45–60 seg';
+  if (g === 'mi' || g === 'em' || g === 'pu') return /isometr|parede.*seg|wall sit/.test(n) ? '3 x 20–30 seg' : '2–3 x 10–15';
+  if (g === 'mt') return '3 x 30–60 seg';
+  if (g === 're') return /respir/.test(n) ? '2–3 min' : '2 x 30 seg';
+  return '2–3 x 10–12';
+}
+function pickCard(cardEl, fin) {
+  const inp = cardEl.querySelector('.sel'), v = inp.value.trim(), ex = D.porNome[v];
+  const nm = cardEl.querySelector('.nm'), ad = cardEl.querySelector('.ad'), pr = cardEl.querySelector('.par input');
+  const idx = +cardEl.dataset.idx;
+  if (ex) {
+    SELS[idx] = ex.cod;
+    nm.textContent = ex.nome; nm.contentEditable = false; cardEl.classList.remove('own');
+    pr.value = sugerirParam(ex, cardEl.dataset.k);
+    const a = String(ex.ad || '').split(',').map(s => s.trim()).filter(Boolean);
+    ad.innerHTML = a.length ? '<b>Adapt.:</b>' + a.map(x => `<label><input type="checkbox">${esc(x)}</label>`).join('') : '';
+    desenhar(cardEl, ex);
+    atualizarQR();
+  } else if (fin) {
+    SELS[idx] = '';
+    if (!v) { nm.textContent = ''; cardEl.classList.remove('own'); pr.value = ''; ad.innerHTML = ''; desenhar(cardEl, null); }
+    else {
+      nm.textContent = v; nm.contentEditable = true; cardEl.classList.add('own');
+      ad.innerHTML = '<b>Adapt.:</b>' + ['Livre','Cadeira','Parede','Solo'].map(x => `<label><input type="checkbox">${x}</label>`).join('');
+      desenhar(cardEl, null);
+    }
+    atualizarQR();
+  }
+}
+$('circ').addEventListener('input', e => {
+  const i = e.target;
+  if (i.classList.contains('sel')) { delete i.dataset.ant; i.placeholder = 'Pesquisar exercício…'; pickCard(i.closest('.ex'), false); }
+});
+$('circ').addEventListener('change', e => {
+  const c = e.target.closest('.ex'); if (!c) return;
+  if (e.target.classList.contains('sel')) { delete e.target.dataset.ant; e.target.placeholder = 'Pesquisar exercício…'; pickCard(c, true); }
+  else if (e.target.classList.contains('hand')) desenhar(c, D.porNome[c.querySelector('.sel').value.trim()]);
+});
+function reabrirLista(e) {
+  const i = e.target;
+  if (!i.classList.contains('sel') || !i.value) return;
+  i.dataset.ant = i.value; i.placeholder = i.value; i.value = '';
+}
+$('circ').addEventListener('focusin', reabrirLista);
+$('circ').addEventListener('pointerdown', reabrirLista);
+$('circ').addEventListener('focusout', e => {
+  const i = e.target;
+  if (!i.classList.contains('sel') || !i.dataset.ant) return;
+  i.value = i.dataset.ant; delete i.dataset.ant; i.placeholder = 'Pesquisar exercício…';
+});
+function renderFreq() {
+  const f = $('fUbs').value;
+  const L = D.resumo.filter(x => !f || x.ubs === f);
+  const t = D.totais || {};
+  $('kpis').innerHTML = `<div class="kpi"><b>${t.participantes || 0}</b><span>Participantes</span></div><div class="kpi"><b>${t.treinosCasa || 0}</b><span>Treinos em casa</span></div><div class="kpi"><b>${t.treinosUbs || 0}</b><span>Treinos na UBS</span></div><div class="kpi"><b>${t.treinosTotal || 0}</b><span>Total registrado</span></div>`;
+  $('tbFreq').innerHTML = L.map(x => `<tr><td><b>${esc(x.apelido)}</b></td><td>${esc(x.ubs)}</td><td><b>${x.casa}</b></td><td>${x.ubsQtd}</td><td><b>${x.total}/30</b></td><td>${esc(x.ultimo || '—')}${x.ultBorg ? ' (Borg ' + esc(x.ultBorg) + ')' : ''}</td><td style="font-size:8pt;color:var(--mut);max-width:240px">${esc(x.ultExs || '—')}</td></tr>`).join('') || '<tr><td colspan="7" style="color:var(--mut)">Nenhum treino registrado ainda.</td></tr>';
+}
+
+function popularFichasSalvas() {
+  const sel = $('selSalva'); if (!sel) return;
+  sel.innerHTML = '<option value="">📂 Reabrir ficha salva (' + (D.fichas.length || 0) + ')…</option>' +
+    D.fichas.map(f => `<option value="${esc(f.id)}">${esc(f.data)} · ${esc(f.nome)}${f.ubs ? ' (' + esc(f.ubs) + ')' : ''}</option>`).join('');
+}
+
+function coletarFichaAtual() {
+  const ubsEl = document.querySelector('input[name="ubs"]:checked');
+  const cards = Array.from(document.querySelectorAll('#circ .ex'));
+  const itens = cards.map((c, idx) => {
+    const inp = c.querySelector('.sel'), pr = c.querySelector('.par input');
+    const ads = Array.from(c.querySelectorAll('.ad input:checked')).map(cb => cb.parentElement.textContent.trim());
+    return { idx: idx, cod: SELS[idx] || '', nome: inp.value.trim(), par: pr.value.trim(), ads: ads, hand: !!c.querySelector('.hand').checked };
+  });
+  return {
+    nome: $('nome').value.trim(),
+    ubs: ubsEl ? ubsEl.value : '',
+    data: $('data').value,
+    prof: $('prof') ? $('prof').value.trim() : '',
+    obs: $('obsProf') ? $('obsProf').value.trim() : '',
+    link: linkFichaAtual(),
+    itens: itens
+  };
+}
+
+function salvarFicha(silencioso, cb) {
+  const f = coletarFichaAtual();
+  if (!f.nome) {
+    if (!silencioso) alert('Preencha o campo "Nome / Apelido" na frente da ficha para salvar o registro.');
+    if (cb) cb();
+    return;
+  }
+  $('salvaMsg').textContent = 'Salvando…';
+  google.script.run.withSuccessHandler(r => {
+    if (r && r.fichas) { D.fichas = r.fichas; popularFichasSalvas(); }
+    $('salvaMsg').textContent = 'Ficha registrada na planilha ✓';
+    setTimeout(() => { if ($('salvaMsg').textContent.indexOf('✓') >= 0) $('salvaMsg').textContent = ''; }, 4000);
+    if (cb) cb();
+  }).withFailureHandler(e => {
+    $('salvaMsg').textContent = '';
+    if (!silencioso) alert('Erro ao salvar ficha: ' + (e && e.message || e));
+    if (cb) cb();
+  }).ubsSalvarFicha(ADM_TOK, f);
+}
+
+function imprimirESalvar() {
+  const f = coletarFichaAtual();
+  const temEx = f.itens.some(x => x.nome);
+  if (f.nome && temEx) salvarFicha(true, () => window.print());
+  else window.print();
+}
+
+function reabrirFichaSalva(fid) {
+  if (!fid) return;
+  const f = D.fichas.find(x => x.id === fid);
+  if (!f || !f.dados) return;
+  const d = f.dados;
+  $('nome').value = d.nome || '';
+  if (d.data) $('data').value = d.data;
+  if (d.prof && $('prof')) $('prof').value = d.prof;
+  if ($('obsProf')) $('obsProf').value = d.obs || '';
+  document.querySelectorAll('input[name="ubs"]').forEach(r => { r.checked = (r.value === d.ubs); });
+  const cards = Array.from(document.querySelectorAll('#circ .ex'));
+  (d.itens || []).forEach(it => {
+    const c = cards[it.idx]; if (!c) return;
+    c.querySelector('.sel').value = it.nome || '';
+    c.querySelector('.hand').checked = !!it.hand;
+    pickCard(c, true);
+    if (it.par) c.querySelector('.par input').value = it.par;
+    if (it.ads && it.ads.length) {
+      c.querySelectorAll('.ad input[type=checkbox]').forEach(cb => {
+        cb.checked = it.ads.indexOf(cb.parentElement.textContent.trim()) >= 0;
+      });
+    }
+    if (it.hand) desenhar(c, null);
+  });
+  $('salvaMsg').textContent = 'Ficha carregada ✓';
+  setTimeout(() => { $('salvaMsg').textContent = ''; }, 3000);
+}
+
+function carregarPainel() {
+  google.script.run.withSuccessHandler(d => {
+    $('gate').hidden = true;
+    D.exs = (d && d.exs) || [];
+    D.resumo = (d && d.resumo) || [];
+    D.fichas = (d && d.fichas) || [];
+    D.totais = (d && d.totais) || {};
+    D.porNome = {};
+    D.exs.forEach(x => D.porNome[x.nome] = x);
+    popularDatalists();
+    popularFichasSalvas();
+    atualizarQR();
+    renderFreq();
+  }).withFailureHandler(e => {
+    const m = String(e && e.message || e);
+    if (m.indexOf('ADMIN_NEGADO') >= 0) {
+      ADM_TOK = ''; try { sessionStorage.removeItem('ubs_adm_tok'); } catch (x) {}
+      abrirGate();
+    } else alert('Erro ao carregar painel: ' + m);
+  }).ubsAdmDados(ADM_TOK);
+}
+
+function abrirGate() {
+  $('gateTxt').textContent = 'Digite a chave da equipe para abrir o gerador de Ficha A4.';
+  $('gateBtn').textContent = 'Entrar';
+  $('gateErr').textContent = '';
+  $('gate').hidden = false;
+  $('gatePwd').focus();
+}
+
+function entrarAdmin() {
+  const s = $('gatePwd').value.trim();
+  if (!s) return;
+  $('gateBtn').disabled = true; $('gateErr').textContent = '';
+  google.script.run.withSuccessHandler(r => {
+    $('gateBtn').disabled = false;
+    if (!r || !r.ok) { $('gateErr').textContent = (r && r.erro) || 'Chave incorreta.'; return; }
+    ADM_TOK = r.tok || '';
+    try { sessionStorage.setItem('ubs_adm_tok', ADM_TOK); } catch (e) {}
+    carregarPainel();
+  }).withFailureHandler(e => {
+    $('gateBtn').disabled = false;
+    $('gateErr').textContent = String(e && e.message || e);
+  }).ubsAdminLogin(s);
+}
+
+if (INIT.aut || ADM_TOK) carregarPainel();
+else abrirGate();
+</script></body></html>
