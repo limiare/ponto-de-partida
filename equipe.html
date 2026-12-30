@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin-when-cross-origin">
+<script>
+(function(){
+  if (window.google && window.google.script && window.google.script.run) return;
+  var API = "https://script.google.com/macros/s/AKfycbzOiLd5u1zAUVrrUXVJUH7oDNZra8I38gkTDwERivMZYYvl7C8EF515RtwyzyfnX6r9/exec";
+  function runner(ok, fail) {
+    return new Proxy({}, {
+      get: function(_, prop) {
+        if (prop === 'withSuccessHandler') return function(fn) { return runner(fn, fail); };
+        if (prop === 'withFailureHandler') return function(fn) { return runner(ok, fn); };
+        if (prop === 'withUserObject') return function() { return runner(ok, fail); };
+        if (typeof prop === 'symbol' || prop === 'then') return undefined;
+        return function() {
+          var args = Array.prototype.slice.call(arguments);
+          fetch(API, {
+            method: 'POST',
+            credentials: 'omit',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ fn: String(prop), args: args })
+          })
+          .then(function(r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.text();
+          })
+          .then(function(txt) {
+            var j;
+            try { j = JSON.parse(txt); }
+            catch (e) { throw new Error('Servidor ainda não publicado nesta versão. Tente novamente em instantes.'); }
+            if (j && j.ok) { if (ok) ok(j.data); }
+            else {
+              var err = new Error((j && j.erro) || 'Erro no servidor.');
+              if (fail) fail(err);
+            }
+          })
+          .catch(function(e) {
+            if (fail) fail(e instanceof Error ? e : new Error(String(e)));
+          });
+        };
+      }
+    });
+  }
+  window.google = { script: { run: runner(null, null) } };
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eMulti Diadema · Painel Unificado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+.eq-bar{position:sticky;top:0;z-index:30;background:#0c6a72;color:#fff;padding:10px 14px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.eq-bar-in{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.eq-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.eq-brand b{font-family:'IBM Plex Sans Condensed',system-ui,sans-serif;font-size:1.12rem;letter-spacing:.02em}
+.eq-brand small{display:block;font-size:.76rem;opacity:.88}
+.eq-nav{display:flex;flex-wrap:wrap;gap:6px}
+.eq-nav button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);border-radius:8px;padding:7px 12px;font-weight:600;font-size:.88rem;cursor:pointer;min-height:36px}
+.eq-nav button.on{background:#fff;color:#0c6a72;border-color:#fff}
+.eq-nav button:hover{background:rgba(255,255,255,.28)}
+.eq-nav button.on:hover{background:#fff}
+
+.eq-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:#f1f4f5}
+.eq-card{background:#fff;border:1px solid #d2dcde;border-radius:14px;padding:22px;width:100%;max-width:420px;box-shadow:0 8px 26px rgba(12,106,114,.12);color:#12262b}
+.eq-card h1{margin:0 0 4px;color:#0c6a72;font-size:1.35rem}
+.eq-card p{margin:0 0 12px;color:#53686e;font-size:.9rem}
+.eq-card label{display:block;font-size:.82rem;font-weight:600;color:#53686e;margin:10px 0 4px}
+.eq-card input{width:100%;padding:10px 11px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:1rem;background:#fff;color:#12262b}
+.eq-card button.pri{width:100%;margin-top:14px;padding:11px;border:0;border-radius:9px;background:#0c6a72;color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+.eq-card button.pri:disabled{opacity:.6;cursor:wait}
+.eq-err{color:#b3261e;font-size:.86rem;font-weight:600;margin-top:10px;min-height:18px}
+.eq-ok{color:#25744a;font-size:.86rem;font-weight:600;margin-top:10px}
+.eq-box{max-width:680px;margin:18px auto;padding:0 12px;display:flex;flex-direction:column;gap:14px}
+.eq-panel{background:#fff;border:1px solid #d2dcde;border-radius:10px;padding:16px;color:#12262b}
+.eq-panel h2{margin:0 0 8px;color:#0c6a72;font-size:1.1rem}
+.eq-panel input{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:7px;font-size:.95rem;margin:6px 0;background:#fff;color:#12262b}
+.eq-panel button{padding:9px 14px;border:0;border-radius:7px;background:#0c6a72;color:#fff;font-weight:600;cursor:pointer;margin-top:6px}
+.eq-panel button.dng{background:#b3261e}
+.eq-panel button.sec{background:#e2e8f0;color:#12262b}
+</style>
+</head><body style="padding:0;margin:0">
+
+<!-- TELA DE LOGIN SEGURO -->
+<div id="eqGate" class="eq-gate">
+  <div class="eq-card">
+    <h1>eMulti Diadema · Equipe</h1>
+    <p id="eqGateSub">Acesso restrito a profissionais cadastrados. Nenhum paciente tem acesso a esta tela.</p>
+    <div id="eqLoadMsg" style="color:#0c6a72;font-weight:600;font-size:.9rem">Verificando sessão…</div>
+    <div id="eqForm" hidden>
+      <label for="eqEmail">E-mail cadastrado</label>
+      <input type="email" id="eqEmail" placeholder="profissional@exemplo.com" autocomplete="email" onkeydown="if(event.key==='Enter')document.getElementById('eqSenha').focus()">
+      <label for="eqSenha">Senha</label>
+      <input type="password" id="eqSenha" placeholder="Digite sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')eqEntrar()">
+      <button type="button" id="eqBtn" class="pri" onclick="eqEntrar()">Entrar</button>
+      <div id="eqErr" class="eq-err"></div>
+      <p style="margin:10px 0 0;font-size:.78rem;color:#53686e">Primeiro acesso ou esqueceu a senha? Peça uma senha temporária ao administrador da rede.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SHELL PRINCIPAL (VISÍVEL APÓS LOGIN) -->
+<div id="eqShell" hidden>
+  <header class="eq-bar">
+    <div class="eq-bar-in">
+      <div class="eq-brand">
+        <div>
+          <b>eMulti Diadema · Painel Unificado</b>
+          <small id="eqQuem"></small>
+        </div>
+      </div>
+      <nav class="eq-nav">
+        <button type="button" id="navChamada" class="on" onclick="eqAbrirMod('chamada')">📋 Chamada &amp; PEC</button>
+        <button type="button" id="navDor" onclick="eqAbrirMod('dor')">🩺 Dor na APS</button>
+        <button type="button" id="navFicha" onclick="EQ_ABRIR_FICHA()">🖨️ Ficha A4</button>
+        <button type="button" id="navConta" onclick="eqAbrirMod('conta')">🔐 Conta</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="modChamada"></section>
+    <section id="modDor" hidden>
+      <div class="wrap" id="dorApp" style="padding:0 16px 40px"></div>
+    </section>
+    <section id="modConta" hidden>
+      <div class="eq-box">
+        <div class="eq-panel">
+          <h2>Minha conta</h2>
+          <p id="ctInfo" style="margin:0 0 10px;color:#53686e;font-size:.9rem"></p>
+          <button type="button" class="dng" onclick="eqSairApp()">Sair desta sessão</button>
+        </div>
+        <div class="eq-panel">
+          <h2>Trocar minha senha</h2>
+          <input type="password" id="ctAtual" placeholder="Senha atual (deixe vazio se entrou automático pelo Google)">
+          <input type="password" id="ctNova" placeholder="Nova senha (mínimo 6 caracteres)">
+          <button type="button" onclick="ctTrocarSenha()">Salvar nova senha</button>
+          <div id="ctMsgPw" class="eq-ok"></div>
+        </div>
+        <div class="eq-panel" id="ctAdminBox" hidden>
+          <h2>Administração da Rede</h2>
+          <p style="margin:0 0 6px;color:#53686e;font-size:.88rem"><b>Link do Gerador de Ficha A4 (Link #2 + ?admin=1):</b></p>
+          <input type="url" id="ctFichaUrl" placeholder="https://script.google.com/macros/s/.../exec?admin=1">
+          <button type="button" onclick="ctSalvarFichaUrl()">Salvar link da Ficha A4</button>
+          <div id="ctMsgUrl" class="eq-ok"></div>
+          <hr style="border:0;border-top:1px solid #e2e8f0;margin:16px 0">
+          <p style="margin:0 0 6px;color:#53686e;font-size:.88rem"><b>Gerar senha temporária para profissional</b> (envie pelo canal privado; ele pode trocar depois em "Trocar minha senha"):</p>
+          <input type="email" id="ctResetEmail" placeholder="email.profissional@gmail.com">
+          <button type="button" class="sec" onclick="ctResetarSenha()">Gerar senha temporária</button>
+          <div id="ctMsgReset" class="eq-ok"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" role="status" hidden></div>
+<style>
+/* Layout: ficha clínica de APS. Cabeçalho + abas (Painel, Pacientes, Fluxo, Dados); o paciente abre em 4 etapas (Triagem, Inventário, CIF, Seguimento). */
+:root{
+  --bg:#f1f4f5; --surface:#ffffff; --surface2:#f7f9f9; --ink:#12262b; --muted:#53686e; --line:#d2dcde;
+  --accent:#0c6a72; --accent-ink:#ffffff; --accent-soft:#d9eef0;
+  --ok:#25744a; --ok-soft:#dcf1e3; --warn:#9a5f00; --warn-soft:#fbeccb; --crit:#b3261e; --crit-soft:#fbdedb;
+  --body:#e3e9eb;
+  --i1:#fde6ae; --i2:#f8bf68; --i3:#ee8838; --i4:#cf4720; --i5:#8e1c12;
+  --t1:#12262b; --t2:#12262b; --t3:#12262b; --t4:#ffffff; --t5:#ffffff;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-head:'IBM Plex Sans Condensed','IBM Plex Sans',system-ui,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1a1d; --surface:#15262a; --surface2:#122125; --ink:#e5eef0; --muted:#9bb1b7; --line:#2a4047;
+    --accent:#55c7cf; --accent-ink:#06262a; --accent-soft:#15393e;
+    --ok:#62c58a; --ok-soft:#17382a; --warn:#e8b04a; --warn-soft:#3b2f12; --crit:#ff8f86; --crit-soft:#43201d;
+    --body:#213539;
+    --i1:#5a4a1c; --i2:#8d6a1e; --i3:#c9801f; --i4:#f0622e; --i5:#ff3b2f;
+    --t1:#ffffff; --t2:#ffffff; --t3:#0e1a1d; --t4:#0e1a1d; --t5:#0e1a1d;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1a1d; --surface:#15262a; --surface2:#122125; --ink:#e5eef0; --muted:#9bb1b7; --line:#2a4047;
+  --accent:#55c7cf; --accent-ink:#06262a; --accent-soft:#15393e;
+  --ok:#62c58a; --ok-soft:#17382a; --warn:#e8b04a; --warn-soft:#3b2f12; --crit:#ff8f86; --crit-soft:#43201d;
+  --body:#213539;
+  --i1:#5a4a1c; --i2:#8d6a1e; --i3:#c9801f; --i4:#f0622e; --i5:#ff3b2f;
+  --t1:#ffffff; --t2:#ffffff; --t3:#0e1a1d; --t4:#0e1a1d; --t5:#0e1a1d;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0;padding:0}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3,h4{font-family:var(--f-head);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:1.5rem} h2{font-size:1.2rem} h3{font-size:1rem}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-size:.85em}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.lbl{font-family:var(--f-head);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:18px;padding-bottom:12px}
+.brand{min-width:0}
+.brand .lbl{display:block;margin-bottom:2px}
+.who{display:flex;align-items:center;gap:8px}
+.who select{max-width:100%}
+.nav{display:flex;gap:2px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:18px}
+.nav button{background:none;border:0;padding:10px 14px;font-family:var(--f-head);font-weight:600;font-size:1rem;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.nav button[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent)}
+.role-tip{background:var(--accent-soft);border-radius:6px;padding:8px 12px;margin-bottom:14px;font-size:.9rem}
+.banner{background:var(--warn-soft);color:var(--ink);border:1px solid var(--warn);border-radius:6px;padding:8px 12px;margin-bottom:14px;font-size:.9rem;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500;min-height:36px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.dng{color:var(--crit);border-color:var(--crit)}
+.btn.sm{padding:3px 9px;min-height:28px;font-size:.85rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.end{justify-content:flex-end}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld>span{font-size:.8rem;color:var(--muted);font-weight:500}
+input[type=text],input[type=date],input[type=search],input[type=number],select,textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-height:36px}
+textarea{resize:vertical;min-height:74px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:6px;cursor:pointer}
+.chk:hover{background:var(--surface2)}
+.chk input{margin-top:4px;flex:none;width:16px;height:16px;accent-color:var(--accent)}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.card>h2,.card>h3{margin-bottom:10px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.sub button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:500}
+.sub button[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* chips */
+.chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.tone-mut{background:var(--surface2);color:var(--muted);border-color:var(--line)}
+.tone-acc{background:var(--accent-soft);color:var(--accent)}
+.tone-ok{background:var(--ok-soft);color:var(--ok)}
+.tone-warn{background:var(--warn-soft);color:var(--warn)}
+.tone-crit{background:var(--crit-soft);color:var(--crit)}
+.ex{font-size:.7rem;border:1px dashed var(--muted);color:var(--muted);padding:0 6px;border-radius:4px;margin-left:6px;vertical-align:middle}
+
+/* stat tiles */
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.stat b{display:block;font-family:var(--f-head);font-size:1.9rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.82rem;color:var(--muted)}
+.stat.crit b{color:var(--crit)}
+
+/* lists / tables */
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
+.tbl th{text-align:left;font-family:var(--f-head);font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:var(--surface2)}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.empty{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
+.pend{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.pend:last-child{border-bottom:0}
+.pend:hover{background:var(--surface2)}
+
+/* bars */
+.hb{display:grid;grid-template-columns:minmax(90px,170px) 1fr 38px;gap:8px;align-items:center;margin:5px 0;font-size:.88rem}
+.hb i{display:block;height:14px;border-radius:3px;background:var(--accent);min-width:2px}
+.hb .tr{background:var(--surface2);border-radius:3px;overflow:hidden;border:1px solid var(--line)}
+.hb .tr i.crit{background:var(--crit)} .hb .tr i.warn{background:var(--warn)} .hb .tr i.ok{background:var(--ok)}
+.hb b{font-variant-numeric:tabular-nums;text-align:right}
+.pair text{fill:var(--ink);font-family:var(--f-body);font-size:11px}
+.pair .grid line{stroke:var(--line)}
+.pair .axis{fill:var(--muted)}
+.legend{display:flex;gap:14px;font-size:.82rem;flex-wrap:wrap;margin-top:6px}
+.legend s{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px;text-decoration:none}
+
+/* body map */
+.mapbox{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:700px){.mapbox{grid-template-columns:1fr}}
+.map{width:100%;max-width:300px;margin:0 auto;display:block}
+.map .reg{cursor:pointer;outline:none}
+.map .reg :is(rect,circle){stroke:var(--line);stroke-width:1.2;transition:stroke .1s}
+.map .reg:hover :is(rect,circle){stroke:var(--accent);stroke-width:2}
+.map .reg:focus-visible :is(rect,circle){stroke:var(--accent);stroke-width:3}
+.map .reg.sel :is(rect,circle){stroke:var(--accent);stroke-width:3}
+.map .v0{fill:var(--body)} .map .v1{fill:var(--i1)} .map .v2{fill:var(--i2)} .map .v3{fill:var(--i3)} .map .v4{fill:var(--i4)} .map .v5{fill:var(--i5)}
+.map text{font-family:var(--f-mono);font-size:12px;font-weight:500;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.map .t1{fill:var(--t1)} .map .t2{fill:var(--t2)} .map .t3{fill:var(--t3)} .map .t4{fill:var(--t4)} .map .t5{fill:var(--t5)}
+.map .side{fill:var(--muted);font-family:var(--f-head);font-size:13px;font-weight:600}
+.map .head{fill:var(--body);stroke:var(--line)}
+.pick{display:flex;gap:6px;flex-wrap:wrap}
+.pick button{width:44px;height:44px;border-radius:6px;border:2px solid var(--line);cursor:pointer;font-family:var(--f-mono);font-weight:500;font-size:1rem}
+.pick button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pick .b0{background:var(--body);color:var(--ink)}
+.pick .b1{background:var(--i1);color:var(--t1)} .pick .b2{background:var(--i2);color:var(--t2)} .pick .b3{background:var(--i3);color:var(--t3)} .pick .b4{background:var(--i4);color:var(--t4)} .pick .b5{background:var(--i5);color:var(--t5)}
+.mk{display:inline-flex;align-items:center;gap:6px;margin:2px 4px 2px 0;padding:2px 8px 2px 3px;border:1px solid var(--line);border-radius:999px;font-size:.82rem;background:var(--surface);cursor:pointer}
+.mk b{min-width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-family:var(--f-mono);font-size:.78rem}
+.mk .b1{background:var(--i1);color:var(--t1)} .mk .b2{background:var(--i2);color:var(--t2)} .mk .b3{background:var(--i3);color:var(--t3)} .mk .b4{background:var(--i4);color:var(--t4)} .mk .b5{background:var(--i5);color:var(--t5)}
+.dist{display:grid;grid-template-columns:28px 1fr 1fr;gap:4px 8px;align-items:center;font-size:.85rem}
+.dist .bar{height:12px;border-radius:3px;min-width:0}
+
+/* CIF */
+.cifrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 84px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.cifrow:last-child{border-bottom:0}
+.cifhead{font-family:var(--f-head);font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.cifrow .nm b{font-family:var(--f-mono);font-weight:500;color:var(--accent);margin-right:6px}
+@media (max-width:640px){
+  .cifrow{grid-template-columns:1fr 1fr}
+  .cifrow .nm{grid-column:1/-1}
+  .cifrow .dl{grid-column:1/-1}
+  .cifhead{display:none}
+}
+.dl{font-size:.82rem;font-weight:600}
+.dl.up{color:var(--ok)} .dl.down{color:var(--crit)} .dl.eq{color:var(--muted)}
+
+/* paths */
+.path{border:2px solid var(--line);border-radius:8px;padding:12px;cursor:pointer;display:block;background:var(--surface);min-width:0}
+.path:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.path input{margin-right:6px;accent-color:var(--accent)}
+.path h3{display:inline}
+.sug{border-radius:8px;padding:12px 14px;border:1px solid var(--accent);background:var(--accent-soft)}
+.sug.crit{border-color:var(--crit);background:var(--crit-soft)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.enc{border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--surface)}
+.enc.done{border-color:var(--ok);background:var(--ok-soft)}
+.enc .lbl{display:block}
+.evo{border-left:3px solid var(--accent);padding:2px 0 2px 10px;margin:10px 0}
+.foot{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:.9rem;z-index:20;max-width:90vw}
+details summary{cursor:pointer;font-weight:600}
+.flow{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+ul.t{margin:6px 0 0;padding-left:18px} ul.t li{margin:2px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.src{margin-top:12px;font-size:.82rem;color:var(--muted)}
+.src summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.srcitem{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:8px 0}
+.srcitem p{margin-top:4px;color:var(--ink)}
+fieldset:disabled input,fieldset:disabled select,fieldset:disabled textarea{opacity:.7}
+
+</style>
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hoje=()=>ymd(new Date());
+const dAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
+const fmtD=s=>s?s.split('-').reverse().join('/'):'—';
+const diasDesde=s=>s?Math.floor((Date.now()-new Date(s+'T12:00:00').getTime())/864e5):null;
+const idade=s=>{if(!s)return '';const d=new Date(s+'T12:00:00'),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))a--;return a>=0&&a<130?a+' anos':''};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const get=(o,path)=>path.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function setPath(o,path,v){const ks=path.split('.');let a=o;for(let i=0;i<ks.length-1;i++){if(a[ks[i]]==null||typeof a[ks[i]]!=='object')a[ks[i]]={};a=a[ks[i]]}a[ks[ks.length-1]]=v}
+
+const REG=['Coluna cervical','Cintura escapular / trapézio','Ombro D','Ombro E','Braço D','Coluna torácica','Braço E','Transição toracolombar','Coluna lombar','Pelve / região sacroglútea','Cotovelo D','Cotovelo E','Antebraço D','Antebraço E','Punho D','Punho E','Mão e dedos D','Mão e dedos E','Coxa D','Coxa E','Joelho D','Joelho E','Perna D','Perna E','Tornozelo D','Tornozelo E','Pé D','Pé E'];
+const SHAPES=[[0,'r',118,64,24,26,8],[1,'r',97,92,66,20,8],[2,'c',180,104,14],[3,'c',80,104,14],[4,'r',170,122,24,62,10],[5,'r',118,114,24,56,6],[6,'r',66,122,24,62,10],[7,'r',118,172,24,18,4],[8,'r',112,192,36,42,8],[9,'r',96,236,68,50,16],[10,'r',170,186,24,20,8],[11,'r',66,186,24,20,8],[12,'r',170,208,24,62,10],[13,'r',66,208,24,62,10],[14,'r',170,272,24,14,6],[15,'r',66,272,24,14,6],[16,'r',168,288,28,40,12],[17,'r',64,288,28,40,12],[18,'r',131,290,34,80,12],[19,'r',95,290,34,80,12],[20,'r',131,372,34,28,8],[21,'r',95,372,34,28,8],[22,'r',132,402,32,64,10],[23,'r',96,402,32,64,10],[24,'r',133,468,30,18,6],[25,'r',97,468,30,18,6],[26,'r',130,488,36,26,12],[27,'r',94,488,36,26,12]];
+const CIF_G={b:'Funções do corpo',s:'Estruturas do corpo',d:'Atividades e participação',e:'Fatores ambientais'};
+const CIF_EXTRA=[['b152','Funções emocionais'],['b280','Sensação de dor'],['b1300','Nível de energia'],['b4552','Fatigabilidade'],['d410','Mudar a posição básica do corpo'],['d415','Manter a posição do corpo'],['d450','Andar'],['d540','Vestir-se'],['d570','Cuidar da própria saúde'],['d760','Relações familiares'],['d850','Trabalho remunerado'],['e450','Atitudes individuais dos profissionais de saúde'],['e580','Serviços, sistemas e políticas de saúde']];
+const Q_BSD=[['','—'],['0','0 · nenhuma (0–4%)'],['1','1 · leve (5–24%)'],['2','2 · moderada (25–49%)'],['3','3 · grave (50–95%)'],['4','4 · completa (96–100%)'],['8','8 · não especificada'],['9','9 · não aplicável']];
+const Q_E=[['','—'],['.4','.4 barreira completa'],['.3','.3 barreira grave'],['.2','.2 barreira moderada'],['.1','.1 barreira leve'],['0','0 sem influência'],['+1','+1 facilitador leve'],['+2','+2 facilitador moderado'],['+3','+3 facilitador substancial'],['+4','+4 facilitador completo'],['8','8 · não especificada'],['9','9 · não aplicável']];
+
+/* ---------- gráficos ---------- */
+function hbars(rows,max,tone){max=max||Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="hb"><span>${esc(r.l)}</span><div class="tr"><i class="${r.tone||tone||''}" style="width:${Math.max(0,r.v/max*100)}%"></i></div><b>${r.v}</b></div>`).join('')}
+function pairChart(rows,mx){
+ if(!rows.length)return '';
+ const W=560,L=170,R=30,rh=30,T=8,B=22,iw=W-L-R,max=Math.max(1,mx||0,...rows.flatMap(r=>[r.a,r.b]));
+ const step=Math.max(1,Math.ceil(max/5)),top=Math.ceil(max/step)*step,H=T+rows.length*rh+B;
+ let g='',t='';
+ for(let v=0;v<=top;v+=step){const x=L+v/top*iw;g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}"/>`;t+=`<text class="axis" x="${x}" y="${H-6}" text-anchor="middle">${v}</text>`}
+ const bars=rows.map((r,i)=>{const y=T+i*rh;const wa=r.a/top*iw,wb=r.b/top*iw;return `<text x="${L-8}" y="${y+rh/2}" text-anchor="end" dominant-baseline="central">${esc(r.l)}</text><rect x="${L}" y="${y+4}" width="${wa}" height="9" rx="2" fill="var(--i4)"/><rect x="${L}" y="${y+15}" width="${wb}" height="9" rx="2" fill="var(--accent)"/>${r.a?`<text x="${L+wa+4}" y="${y+9}" dominant-baseline="central">${r.a}</text>`:''}${r.b?`<text x="${L+wb+4}" y="${y+20}" dominant-baseline="central">${r.b}</text>`:''}`}).join('');
+ return `<div class="scroll"><svg class="pair" viewBox="0 0 ${W} ${H}" width="100%" style="min-width:420px;max-width:640px;display:block" role="img" aria-label="Comparação entre avaliação inicial e reavaliação por região"><g class="grid">${g}</g>${t}${bars}</svg></div><div class="legend"><span><s style="background:var(--i4)"></s>Avaliação inicial (Av1)</span><span><s style="background:var(--accent)"></s>Reavaliação (Av2)</span></div>`;
+}
+function regRows(a,b){const idx=[...new Set([...Object.keys(a),...Object.keys(b)])].map(Number);return idx.map(i=>({l:REG[i],a:a[i]||0,b:b[i]||0,i})).sort((x,y)=>Math.max(y.a,y.b)-Math.max(x.a,x.b)||x.i-y.i)}
+
+/* mapa corporal */
+function bodyMap(r,selReg){
+ const parts=SHAPES.map(s=>{const i=s[0],v=r[i]||0;const cx=s[1]==='c'?s[2]:s[2]+s[4]/2,cy=s[1]==='c'?s[3]:s[3]+s[5]/2;
+  const shape=s[1]==='c'?`<circle class="v${v}" cx="${s[2]}" cy="${s[3]}" r="${s[4]}"/>`:`<rect class="v${v}" x="${s[2]}" y="${s[3]}" width="${s[4]}" height="${s[5]}" rx="${s[6]}"/>`;
+  return `<g class="reg ${selReg===i?'sel':''}" data-act="reg" data-i="${i}" tabindex="0" role="button" aria-label="${esc(REG[i])}, nota ${v}">${shape}${v?`<text class="t${v}" x="${cx}" y="${cy}">${v}</text>`:''}</g>`}).join('');
+ return `<svg class="map" viewBox="0 0 260 530" role="group" aria-label="Mapa corporal, vista posterior"><circle class="head" cx="130" cy="38" r="22"/>${parts}<text class="side" x="30" y="20" text-anchor="middle">E</text><text class="side" x="230" y="20" text-anchor="middle">D</text><text class="side" x="130" y="526" text-anchor="middle" style="font-size:10px;font-weight:400">vista posterior</text></svg>`;
+}
+
+
+/* ---------- listas fixas (código) ---------- */
+const CAT=[['esf_med','Médico(a) da eSF'],['esf_enf','Enfermeiro(a) da eSF'],['acs','Agente comunitário de saúde'],['edfis','Educador(a) físico(a)'],['to','Terapeuta ocupacional'],['fisio','Fisioterapeuta'],['psi','Psicólogo(a)'],['farm','Farmacêutico(a)'],['nutri','Nutricionista'],['as','Assistente social'],['fono','Fonoaudiólogo(a)'],['gestor','Gestão / coordenação'],['outro','Outra categoria']];
+const CATN=Object.fromEntries(CAT);
+const PAPEIS=[['admin_rede','Administrador da rede'],['gestor_ubs','Gestor da UBS'],['prof','Profissional'],['consulta','Somente consulta']];
+const PAPELN=Object.fromEntries(PAPEIS);
+const GTIPOS=[['avaliativo','Grupo avaliativo'],['movimento','Movimento e exercício'],['educacao_dor','Educação em dor (percurso estruturado)'],['saude_mental','Saúde mental e práticas mindfulness'],['pics','Práticas integrativas (PICS)'],['outro','Outro']];
+const GTIPON=Object.fromEntries(GTIPOS);
+const ETAPAS=[
+ ['triagem','Triagem pendente','mut'],['avaliacao_medica','Avaliação médica (alerta)','crit'],['grupo_avaliativo','Grupo avaliativo','acc'],
+ ['aval_individual','Avaliação funcional individual','acc'],['percurso_a','Grupos eMulti (Percurso A)','ok'],['percurso_b','Grupo de Dor (Percurso B)','acc'],
+ ['matriciamento','Cuidado compartilhado (PEC)','warn'],['alta','Alta com plano de autocuidado','ok']];
+const ET=Object.fromEntries(ETAPAS.map(e=>[e[0],e]));
+const DESFECHOS=[['','Em andamento'],['melhora','Melhora: alta com plano de autocuidado'],['segue','Segue no grupo com metas revisadas'],['leve_A','Evoluiu para quadro leve: Percurso A'],['discussao','Permanece moderado: discussão em equipe'],['piora','Piora, nova demanda ou alerta: avaliação médica e, se preciso, nova regulação']];
+const DESF_ETAPA={melhora:'alta',leve_A:'percurso_a',discussao:'matriciamento',piora:'avaliacao_medica'};
+const DESCRITORES=['Nenhuma dor','Dor leve','Dor moderada','Dor intensa','Maior dor'];
+const CARACT=[['queim','Queimação'],['frio','Sensação de frio doloroso'],['choque','Choque'],['formig','Formigamento'],['adorm','Amortecimento / adormecimento'],['alfin','Alfinetada e agulhada'],['coceira','Coceira'],['peso','Sensação de peso'],['tensao','Tensão'],['dolor','Dolorimento'],['pontada','Pontada'],['difusa','Dor difusa, generalizada']];
+const MEDS=[['paracetamol','Paracetamol'],['dipirona','Dipirona'],['ains','AINE (ibuprofeno, naproxeno, outros)'],['aas','Ácido acetilsalicílico (AAS)'],['adt','Antidepressivo tricíclico (amitriptilina, nortriptilina)'],['gaba','Gabapentina ou carbamazepina'],['op_fraco','Opioide fraco (codeína, tramadol)'],['op_forte','Opioide forte (morfina, metadona)'],['relax','Relaxante muscular'],['outro','Outro analgésico ou adjuvante']];
+const DN4=[
+ {k:'q1a',t:'Queimação',g:'A dor tem uma ou mais destas características?'},{k:'q1b',t:'Sensação de frio dolorosa',g:'A dor tem uma ou mais destas características?'},{k:'q1c',t:'Choque elétrico',g:'A dor tem uma ou mais destas características?'},
+ {k:'q2a',t:'Formigamento',g:'Há algum destes sintomas na mesma área da dor?'},{k:'q2b',t:'Alfinetada e agulhada',g:'Há algum destes sintomas na mesma área da dor?'},{k:'q2c',t:'Adormecimento',g:'Há algum destes sintomas na mesma área da dor?'},{k:'q2d',t:'Coceira',g:'Há algum destes sintomas na mesma área da dor?'},
+ {k:'q3a',t:'Hipoestesia ao toque',g:'Exame: a área da dor mostra'},{k:'q3b',t:'Hipoestesia à picada de agulha',g:'Exame: a área da dor mostra'},
+ {k:'q4a',t:'Escovação causa ou aumenta a dor',g:'Exame: na área dolorosa'}];
+const RMDQ=['Fico em casa a maior parte do tempo por causa da minha dor.','Mudo de posição frequentemente tentando ficar mais confortável com a dor.','Ando mais devagar que o habitual por causa da dor.','Por causa da dor eu não estou fazendo alguns dos trabalhos que geralmente faço em casa.','Por causa da dor eu uso o corrimão para subir escadas.','Por causa da dor eu deito para descansar mais frequentemente.','Por causa da dor eu tenho que me apoiar em alguma coisa para me levantar de uma poltrona.','Por causa da dor tento com que outras pessoas façam as coisas para mim.','Eu me visto mais devagar do que o habitual por causa das minhas dores.','Eu somente fico em pé por pouco tempo por causa da dor.','Por causa da dor tento não me abaixar ou me ajoelhar.','Tenho dificuldade em me levantar de uma cadeira por causa da dor.','Sinto dor quase todo o tempo.','Tenho dificuldade em me virar na cama por causa da dor.','Meu apetite não é muito bom por causa das minhas dores.','Tenho dificuldade para colocar minhas meias por causa da dor.','Caminho apenas curtas distâncias por causa das minhas dores.','Não durmo tão bem por causa das dores.','Por causa da dor me visto com ajuda de outras pessoas.','Fico sentado a maior parte do dia por causa da minha dor.','Evito trabalhos pesados em casa por causa da minha dor.','Por causa da dor estou mais irritado e mal-humorado com as pessoas do que em geral.','Por causa da dor subo escadas mais vagarosamente do que o habitual.','Fico na cama (deitado ou sentado) a maior parte do tempo por causa das minhas dores.'];
+
+/* ---------- fontes e justificativas ---------- */
+const PCDT='PCDT da Dor Crônica (Portaria Conjunta SAES/SAPS/SECTICS nº 1, de 22/08/2024)';
+const FONTES={
+ pcdt_def:{t:'Definição de dor crônica',r:PCDT+', item 1',j:'Dor crônica é a que dura mais de três meses, sem exigir outro critério. O app marca "menos de 3 meses" para a equipe lembrar que o caso não é dor crônica pelo protocolo. O texto também descreve três mecanismos (nociceptivo, neuropático e nociplástico), que costumam coexistir.'},
+ pcdt_anam:{t:'Anamnese da dor',r:PCDT+', item 3.1',j:'A avaliação inclui duração, localização, histórico, intensidade, qualidade, padrão, periodicidade e fatores de melhora e piora, com abordagem centrada na pessoa. Os campos da aba "Avaliação clínica" seguem essa lista.'},
+ pcdt_ds:{t:'Determinantes sociais',r:PCDT+', itens 3 e 3.1',j:'O protocolo pede que o cuidado inclua gênero, etnia, trabalho e iniquidades como parte do diagnóstico, e cita violência e discriminação como possíveis causas de dor. Por isso a triagem tem o campo de determinantes sociais e o critério de cuidado compartilhado.'},
+ pcdt_loc:{t:'Diagrama corporal',r:PCDT+', item 3.1.2 e Apêndice A',j:'O diagrama corporal documenta o local e a magnitude da dor. O mapa de 28 regiões do inventário da UBS Eldorado cumpre esse papel e permite comparar duas avaliações.'},
+ pcdt_int:{t:'Escalas de intensidade',r:PCDT+', item 3.1.4 e Apêndice A',j:'O protocolo aceita escala numérica (0 a 10), descritores verbais (nenhuma, leve, moderada, intensa, maior dor), escala visual analógica e faces. Nenhuma é padrão-ouro: usa-se a que melhor serve ao paciente. Em idosos, descritores verbais e escala numérica tendem a ser preferíveis.'},
+ pcdt_car:{t:'Características da dor e DN4',r:PCDT+', item 3.1.5, Quadro 1 e Apêndice A',j:'Queimação, choque, formigamento e adormecimento sugerem dor neuropática. Peso, tensão e dolorimento sugerem dor nociceptiva. O DN4 diferencia as duas: 4 pontos ou mais de 10 indica dor neuropática. O diagnóstico definitivo de dor neuropática exige lesão do sistema nervoso demonstrada.'},
+ pcdt_padrao:{t:'Padrão e periodicidade',r:PCDT+', itens 3.1.6 e 3.1.7',j:'Dor mecânica piora com carga e melhora com repouso. Dor inflamatória piora de manhã, com rigidez de uma hora ou mais, e à noite. Acordar com frequência e precisar levantar para melhorar deve levantar suspeita de dor inflamatória ou oncológica; acordar só ao mudar de posição não.'},
+ pcdt_hab:{t:'Sono, humor, hábitos e sinais de alerta',r:PCDT+', itens 3.1.3 e 3.1.9',j:'Sono ruim, ansiedade, depressão, pensamentos catastróficos, dependência química, sedentarismo e obesidade perpetuam a dor. Febre, perda de peso e outros sintomas constitucionais devem ser investigados.'},
+ pcdt_func:{t:'Questionários de incapacidade',r:PCDT+', item 3.3.1 e Apêndice A (Roland-Morris)',j:'O Roland-Morris mede incapacidade por dor lombar (24 frases, pontuação de 0 a 24). O protocolo também cita o Oswestry. O app registra o Roland-Morris em cada avaliação para medir mudança.'},
+ pcdt_multi:{t:'Cuidado multimodal e metas realistas',r:PCDT+', itens 6 e 6.1',j:'Uma única abordagem não basta. O plano combina medidas medicamentosas e não medicamentosas, com participação ativa do paciente, decisão compartilhada e metas realistas. Muitas vezes não se elimina a dor, e sim se reduz a níveis aceitáveis e se ganha funcionalidade.'},
+ pcdt_edu:{t:'Educação em dor',r:PCDT+', item 6.1.1',j:'Programas educativos individuais ou em grupo (inclusive na APS) ajudam a entender a dor e a se autogerenciar. O protocolo prefere o formato de diálogo a aulas. O primeiro encontro do Grupo de Dor ("Compreender a dor") segue esse conteúdo.'},
+ pcdt_ativ:{t:'Atividade física e exercício',r:PCDT+', item 6.1.2',j:'Adultos sem limitações devem fazer ao menos 150 minutos de atividade moderada por semana e reduzir o tempo sentado. Evitar repouso absoluto. Quem tem medo do movimento pode precisar de exposição gradual. Pessoas com doença cardíaca ou fatores de risco devem ser avaliadas antes de atividade intensa. Gonartrose: fisioterapia logo após o diagnóstico. Postura e ergonomia entram na orientação.'},
+ pcdt_pics:{t:'PICS e Academia da Saúde',r:PCDT+', itens 6.1.2 e 8',j:'As Práticas Integrativas complementam, sem substituir, os demais tratamentos. O protocolo orienta mapear polos do Programa Academia da Saúde e práticas no território. Os grupos cadastrados no app podem ser de qualquer um desses tipos.'},
+ pcdt_acu:{t:'Acupuntura e revisão em 1 mês',r:PCDT+', item 6.1.6',j:'A acupuntura pode ser considerada, e o atendimento deve ser descontinuado se não houver melhora significativa no primeiro mês. O campo "revisão em (dias)" do grupo usa essa lógica. Auriculoterapia não é citada no texto: a regra é um critério local inspirado nesse item.'},
+ pcdt_tcc:{t:'Terapia cognitivo-comportamental',r:PCDT+', item 6.1.7',j:'Crenças disfuncionais e pensamentos catastróficos aumentam a dor. A TCC reduz dor e incapacidade e pode ser interrompida sem adesão ou melhora.'},
+ pcdt_med:{t:'Medicamentos: pontos de atenção',r:PCDT+', itens 6.2.1 a 6.2.3, 6.2.9 e 7',j:'Opioides devem ser usados com parcimônia, e o uso prolongado não é recomendado em dor não oncológica. Relaxantes musculares não são recomendados. AINE exige avaliação de risco gastrointestinal, cardiovascular e renal. O app só sinaliza esses pontos para o médico da eSF; não prescreve.'},
+ pcdt_resp:{t:'Resposta ao tratamento (30% e 50%)',r:PCDT+', item 6.2.9',j:'Melhora de 30% nos sintomas é clinicamente significativa e 50% é ótimo resultado. O app calcula a variação percentual da intensidade (escala 0 a 10) e do Roland-Morris entre a avaliação inicial e a reavaliação. O protocolo aplica o critério a sintomas e função.'},
+ pcdt_mon:{t:'Monitoramento trimestral e plano autogerido',r:PCDT+', item 7 e Quadro 4',j:'A equipe multidisciplinar reavalia a cada três meses e conforme a necessidade, e o paciente recebe um plano de cuidado autogerido. O painel mostra quem passou de 90 dias sem reavaliação.'},
+ pcdt_gest:{t:'Acompanhamento na APS',r:PCDT+', item 8',j:'A maioria dos casos é acompanhada pela Atenção Primária, com apoio de serviços especializados quando necessário. O fluxo do app parte da eSF e usa a eMulti como apoio.'},
+ local_fluxo:{t:'Fluxo pós-alta da ortopedia',r:'UBS Eldorado, "Fluxo pós-alta da ortopedia · Dor crônica · eMulti"',j:'Origem do encaminhamento, etapas e grupos do paciente que volta da ortopedia para a APS.'},
+ local_funil:{t:'Três caminhos, um funil',r:'UBS Eldorado, "Dor crônica e movimento: três caminhos, um funil"',j:'A eSF é a porta única. Caminho 1 vai direto aos grupos, o 2 passa pelo grupo avaliativo (A segue, B faz avaliação individual) e o 3 é cuidado compartilhado por matriciamento no PEC. Desfechos: alta com plano, seguir com metas revisadas ou avaliação médica e nova regulação.'},
+ local_gdor:{t:'Projeto Grupo de Dor',r:'UBS Eldorado, "Projeto Grupo de Dor" (Percursos A e B, Ficha CIF Resumida T0/T1)',j:'Percurso A para quadros leves e Percurso B para moderados, com 6 encontros e reavaliação com a mesma ficha CIF.'},
+ local_inv:{t:'Inventário de Dor e mapa corporal',r:'UBS Eldorado, "Inventário de Dor · Mapa corporal"',j:'28 regiões, intensidade de 1 a 5, avaliação inicial e reavaliação, totais e gráficos.'},
+ cif:{t:'CIF (OMS)',r:'Classificação Internacional de Funcionalidade, Incapacidade e Saúde (OMS)',j:'Prefixos b, s, d e e. Qualificadores de 0 a 4 (0 nenhuma, 1 leve, 2 moderada, 3 grave, 4 completa), 8 não especificado e 9 não aplicável. Nos fatores ambientais, ponto indica barreira e sinal de mais indica facilitador.'},
+ marco:{t:'Marco normativo da eMulti',r:'Portaria GM/MS nº 635/2023, Lei nº 14.705/2023, Política Nacional de Humanização (PNH) e Projeto Terapêutico Singular (PTS), citados no material da unidade',j:'Base institucional do trabalho da eMulti e da construção de PTS com a eSF. O texto das normas não foi revisado para este app.'},
+ local_crit:{t:'Critério local',r:'Sugestão da ferramenta, sem fonte normativa direta',j:'Regra prática para organizar a fila de trabalho. A equipe pode mudar na aba Administração, em Critérios.'}
+};
+const fonte=(...ids)=>`<details class="src"><summary>Fonte e justificativa</summary>${ids.map(i=>{const f=FONTES[i];return f?`<div class="srcitem"><b>${esc(f.t)}</b><br><span class="muted">${esc(f.r)}</span><p>${esc(f.j)}</p></div>`:''}).join('')}</details>`;
+
+/* ---------- configuração padrão da rede (pode ser alterada na aba Administração) ---------- */
+const DEF_CFG={
+ ubs:[{id:'ubs_eldorado',nome:'UBS Eldorado',cnes:'',distrito:'',ativa:true}],
+ profs:[],
+ grupos:[
+  {id:'g_avaliativo',nome:'Grupo Avaliativo',tipo:'avaliativo',desc:'Avaliação inicial por Educação Física e Terapia Ocupacional.',ubs:['ubs_eldorado'],profs:[],horario:'',vagas:0,sessoes:[],revisaoDias:0,ativo:true},
+  {id:'g_saude_mov',nome:'Saúde e Movimento',tipo:'movimento',desc:'Grupo de movimento da eMulti.',ubs:['ubs_eldorado'],profs:[],horario:'',vagas:0,sessoes:[],revisaoDias:0,ativo:true},
+  {id:'g_ponto',nome:'Ponto de Partida: Seu Movimento',tipo:'movimento',desc:'Início gradual de atividade física.',ubs:['ubs_eldorado'],profs:[],horario:'',vagas:0,sessoes:[],revisaoDias:0,ativo:true},
+  {id:'g_pilates',nome:'Pilates',tipo:'movimento',desc:'Percurso A (quadros leves).',ubs:['ubs_eldorado'],profs:[],horario:'Quartas, 7h30 às 9h',vagas:0,sessoes:[],revisaoDias:0,ativo:true},
+  {id:'g_med',nome:'Meditação e saúde mental',tipo:'saude_mental',desc:'Grupo de saúde mental com práticas de meditação.',ubs:['ubs_eldorado'],profs:[],horario:'',vagas:0,sessoes:[],revisaoDias:0,ativo:true},
+  {id:'g_mind',nome:'Mindfulness',tipo:'saude_mental',desc:'Percurso A (quadros leves).',ubs:['ubs_eldorado'],profs:[],horario:'',vagas:0,sessoes:[],revisaoDias:0,ativo:true},
+  {id:'g_auri',nome:'Auriculoterapia individual',tipo:'pics',desc:'Atendimento individual. Revisão de resposta em 30 dias.',ubs:['ubs_eldorado'],profs:[],horario:'',vagas:0,sessoes:[],revisaoDias:30,ativo:true},
+  {id:'g_dor',nome:'Grupo de Dor (Percurso B)',tipo:'educacao_dor',desc:'Seis encontros de fisioterapia para quadros moderados.',ubs:['ubs_eldorado'],profs:[],horario:'1ª e 3ª quarta, 10h',vagas:0,sessoes:['Compreender a dor','Postura e ergonomia','Alongamentos','Fortalecimento','Hábitos e rotina','Plano de continuidade'],revisaoDias:0,ativo:true}
+ ],
+ crit:{
+  alertas:[
+   {k:'trauma',t:'Trauma recente com suspeita de fratura ou lesão',ativo:true,fonte:'local_crit'},
+   {k:'neuro',t:'Déficit neurológico progressivo (perda de força ou de sensibilidade)',ativo:true,fonte:'local_crit'},
+   {k:'esfinc',t:'Perda de controle de urina ou fezes, ou anestesia em sela',ativo:true,fonte:'local_crit'},
+   {k:'sist',t:'Febre, perda de peso sem causa ou outros sintomas constitucionais',ativo:true,fonte:'pcdt_hab'},
+   {k:'repouso',t:'Acorda com frequência pela dor e precisa levantar para melhorar',ativo:true,fonte:'pcdt_padrao'},
+   {k:'cardio',t:'Dor torácica, falta de ar ou outro sintoma cardiovascular junto',ativo:true,fonte:'local_crit'},
+   {k:'psiq',t:'Ideação suicida ou sofrimento psíquico grave',ativo:true,fonte:'pcdt_hab'}],
+  comp:[
+   {k:'saude_mental',t:'Sofrimento psíquico, ansiedade ou depressão relevantes',ativo:true,fonte:'pcdt_hab'},
+   {k:'multi',t:'Várias condições, polifarmácia ou uso crônico de analgésicos ou opioides',ativo:true,fonte:'pcdt_med'},
+   {k:'dependencia',t:'Dependência química (tabaco, álcool, outras substâncias)',ativo:true,fonte:'pcdt_hab'},
+   {k:'social',t:'Vulnerabilidade social, violência ou barreira de acesso que pede um PTS',ativo:true,fonte:'pcdt_ds'},
+   {k:'refrat',t:'Dor sem melhora após tratamento anterior (ortopedia, fisioterapia)',ativo:true,fonte:'local_funil'},
+   {k:'discutir',t:'A eSF quer discutir o caso com a eMulti',ativo:true,fonte:'local_funil'}],
+  origens:['Demanda da eSF','Alta da ortopedia (fluxo pós-alta)','Demanda espontânea','Grupo avaliativo','Outro serviço'],
+  cif:[
+   {c:'b2801',t:'Dor em parte do corpo',g:'b',ativo:true},{c:'b28013',t:'Dor nas costas',g:'b',ativo:true},{c:'b28016',t:'Dor nas articulações',g:'b',ativo:true},
+   {c:'b710',t:'Funções da mobilidade das articulações',g:'b',ativo:true},{c:'b730',t:'Funções da força muscular',g:'b',ativo:true},
+   {c:'b455',t:'Funções de tolerância ao exercício',g:'b',ativo:true},{c:'b134',t:'Funções do sono',g:'b',ativo:true},
+   {c:'s760',t:'Estrutura do tronco',g:'s',ativo:true},
+   {c:'d430',t:'Levantar e transportar objetos',g:'d',ativo:true},{c:'d640',t:'Realização das tarefas domésticas',g:'d',ativo:true},{c:'d920',t:'Recreação e lazer',g:'d',ativo:true},
+   {c:'e1101',t:'Drogas / medicamentos',g:'e',ativo:true},{c:'e310',t:'Família imediata',g:'e',ativo:true}]
+ }
+};
+
+
+/* ---------- contexto, estado e dados ---------- */
+const SYNC=!!(typeof google!=='undefined'&&google.script&&google.script.run);
+const KEY='dor-aps-diadema-v2',KEY1='dor-aps-eldorado-v1';
+let ME={email:'',id:'',nome:'Uso local',cat:'gestor',papel:'admin_rede',ubs:['*'],bootstrap:false};
+let CFG=JSON.parse(JSON.stringify(DEF_CFG));
+let IDX=[];
+const PC={};
+let DB={v:2,pend:[],pacientes:[],dirty:[],del:[],ubs:'',ultimoBackup:'',cfg:null};
+let memOnly=false,syncMsg='',tPush=null,tPers=null,pushing=false;
+const S={view:'pacientes',pid:null,tab:'triagem',av:'av1',sel:null,q:'',fe:'',meus:false,imp:null,fb:null,conf:'',resumo:'',boot:SYNC?'carregando':'ok',err:'',ubs:'',adm:'ubs',ed:null,load:false,conflito:{}};
+
+const avVazio=()=>({data:'',r:{},evn:'',desc:'',rmdq:{},rmdqf:false});
+function novoPac(ubs){return {id:uid(),ex:false,ubs:ubs||'',resp:ME.id||'',nome:'',nasc:'',doc:'',cid:'',origem:'',queixa:'',criado:hoje(),atualizado:hoje(),ts:0,alertas:{},comp:{},esfDefiniu:false,riscoCardio:false,caminho:'',etapa:'triagem',aval:'',percurso:'',eva:'',
+ clin:{duracao:'',mecanismo:'',caract:{},padrao:'',rigidez:false,periodo:'',fatores:'',sono:'',humor:{},hab:{},prev:'',meds:{},dn4:{data:'',r:{}},social:'',exp:''},
+ inv:{av1:avVazio(),av2:avVazio()},cif:{T0:{data:'',q:{},obs:''},T1:{data:'',q:{},obs:''},extras:[]},
+ grupos:[],evol:[],metas:[],desfecho:'',plano:'',devolutiva:false}}
+const NOMES_V1={'Saúde e Movimento':'g_saude_mov','Ponto de Partida: Seu Movimento':'g_ponto','Meditação e saúde mental':'g_med','Auriculoterapia individual':'g_auri','Pilates':'g_pilates','Mindfulness':'g_mind','Grupo de Dor (fisioterapia)':'g_dor'};
+function normaliza(p){
+ const b=novoPac(p.ubs),o=Object.assign(b,p);
+ o.clin=Object.assign(b.clin,p.clin||{});['caract','humor','hab','meds'].forEach(k=>{o.clin[k]=o.clin[k]||{}});
+ o.clin.dn4=Object.assign({data:'',r:{}},o.clin.dn4||{});o.clin.dn4.r=o.clin.dn4.r||{};
+ if(p.duracao&&!o.clin.duracao)o.clin.duracao=p.duracao;
+ o.inv=Object.assign({},b.inv,p.inv||{});
+ ['av1','av2'].forEach(k=>{o.inv[k]=Object.assign(avVazio(),o.inv[k]||{});o.inv[k].r=o.inv[k].r||{};o.inv[k].rmdq=o.inv[k].rmdq||{}});
+ o.cif=Object.assign({},b.cif,p.cif||{});
+ ['T0','T1'].forEach(k=>{o.cif[k]=Object.assign({data:'',q:{},obs:''},o.cif[k]||{});o.cif[k].q=o.cif[k].q||{}});
+ o.cif.extras=o.cif.extras||[];
+ ['alertas','comp'].forEach(k=>{o[k]=o[k]||{}});
+ ['evol','metas'].forEach(k=>{o[k]=o[k]||[]});
+ o.grupos=(o.grupos||[]).map(g=>typeof g==='string'?{g:NOMES_V1[g]||'',ini:o.criado,fim:'',st:'ativo',rev:'',enc:{}}:Object.assign({fim:'',st:'ativo',rev:'',enc:{}},g)).filter(g=>g.g);
+ if(p.enc&&Object.keys(p.enc).length){let v=o.grupos.find(g=>g.g==='g_dor');if(!v){v={g:'g_dor',ini:o.criado,fim:'',st:'ativo',rev:'',enc:{}};o.grupos.push(v)}Object.entries(p.enc).forEach(([k,val])=>{if(val&&v.enc[Number(k)-1]==null)v.enc[Number(k)-1]=val})}
+ delete o.enc;delete o.duracao;
+ if(!o.ubs)o.ubs=(CFG.ubs.find(u=>u.ativa!==false)||{}).id||'';
+ return o;
+}
+
+/* ---------- cálculos ---------- */
+const invSoma=i=>sum(Object.values(i.r));
+const invN=i=>Object.keys(i.r).length;
+const cifN=t=>Object.values(t.q).filter(v=>v!=='').length;
+const rmdqN=a=>Object.values(a.rmdq).filter(Boolean).length;
+const rmdqOk=a=>a.rmdqf||rmdqN(a)>0;
+const dn4Score=d=>Object.values(d.r).filter(Boolean).length;
+const encTotal=p=>sum(p.grupos.map(g=>Object.values(g.enc||{}).filter(Boolean).length));
+const temAlerta=p=>CFG.crit.alertas.some(a=>a.ativo!==false&&p.alertas[a.k])||Object.keys(p.alertas).some(k=>p.alertas[k]&&!CFG.crit.alertas.some(a=>a.k===k));
+const lastEvol=p=>p.evol.length?p.evol.map(e=>e.data).sort().slice(-1)[0]:'';
+const grupoPorId=id=>CFG.grupos.find(g=>g.id===id)||{id,nome:'(grupo removido)',tipo:'outro',profs:[],ubs:[],sessoes:[],revisaoDias:0};
+const ubsPorId=id=>CFG.ubs.find(u=>u.id===id)||{id,nome:id||'(sem UBS)'};
+const profPorId=id=>CFG.profs.find(p=>p.id===id)||null;
+const isE=c=>c[0]==='e';
+function qScore(code,v){if(v===''||v==null||v==='8'||v==='9')return null;if(isE(code)){if(v[0]==='.')return -Number(v.slice(1));if(v[0]==='+')return Number(v.slice(1));return 0}return Number(v)}
+const qCode=(code,v)=>v===''||v==null?'':(v[0]==='.'||v[0]==='+')?code+v:code+'.'+v;
+function qDelta(code,a,b){const x=qScore(code,a),y=qScore(code,b);if(x==null||y==null)return null;const d=y-x;if(d===0)return 0;return (isE(code)?d>0:d<0)?1:-1}
+function cifItens(p){
+ const usados=k=>Object.keys(p.cif.T0.q).concat(Object.keys(p.cif.T1.q)).includes(k);
+ const base=CFG.crit.cif.filter(i=>i.ativo!==false||(usados(i.c)&&(p.cif.T0.q[i.c]||p.cif.T1.q[i.c])));
+ return base.concat(p.cif.extras.filter(x=>!base.some(b=>b.c===x.c)).map(x=>({c:x.c,t:x.t,g:x.c[0],extra:true})));
+}
+function cifResumo(p){let m=0,pi=0,ig=0;cifItens(p).forEach(i=>{const d=qDelta(i.c,p.cif.T0.q[i.c],p.cif.T1.q[i.c]);if(d===1)m++;else if(d===-1)pi++;else if(d===0)ig++});return {m,pi,ig,n:m+pi+ig}}
+const pctMelhora=(a,b)=>(a>0&&b!=null&&a!=null)?Math.round((a-b)/a*100):null;
+const regStr=r=>Object.keys(r).map(Number).sort((a,b)=>a-b).map(i=>i+':'+r[i]).join(',');
+const regObj=s=>{const o={};String(s||'').split(',').forEach(x=>{const [i,v]=x.split(':');if(i!==''&&v!==undefined&&!isNaN(i))o[i]=Number(v)});return o};
+const num=x=>(x===''||x==null||isNaN(x))?null:Number(x);
+
+/* resumo: linha plana usada na lista, no painel e na planilha */
+function resumo(p){
+ const a=p.inv.av1,b=p.inv.av2,cr=cifResumo(p);
+ const ev=x=>x.evn!==''?x.evn:'';
+ return {id:p.id,ubs:p.ubs,nome:p.nome,nasc:p.nasc,doc:p.doc,cid:p.cid,resp:p.resp,etapa:p.etapa,caminho:p.caminho,percurso:p.percurso,
+  alerta:temAlerta(p)?1:0,mecanismo:p.clin.mecanismo,
+  av1_data:a.data,av1_soma:invN(a)?invSoma(a):'',av1_evn:ev(a)!==''?ev(a):(p.eva||''),av1_rmdq:rmdqOk(a)?rmdqN(a):'',av1_reg:regStr(a.r),
+  av2_data:b.data,av2_soma:invN(b)?invSoma(b):'',av2_evn:ev(b),av2_rmdq:rmdqOk(b)?rmdqN(b):'',av2_reg:regStr(b.r),
+  cif_t0:cifN(p.cif.T0),cif_t1:cifN(p.cif.T1),cif_comp:cr.n,cif_melhor:cr.m,
+  encontros:encTotal(p),grupos:p.grupos.map(g=>g.g).join('|'),grupos_ativos:p.grupos.filter(g=>g.st==='ativo').map(g=>g.g).join('|'),
+  grupos_info:p.grupos.filter(g=>g.st==='ativo').map(g=>g.g+'@'+g.ini+'@'+(g.rev||'')).join('|'),
+  criado:p.criado,atualizado:p.atualizado,ultima_evol:lastEvol(p),desfecho:p.desfecho,ts:p.ts||0};
+}
+const NUMF=['av1_soma','av1_evn','av1_rmdq','av2_soma','av2_evn','av2_rmdq','cif_t0','cif_t1','cif_comp','cif_melhor','encontros','alerta','ts'];
+function tipa(r){const o=Object.assign({},r);NUMF.forEach(k=>{o[k]=num(o[k])});o.alerta=o.alerta||0;['grupos','grupos_ativos','grupos_info'].forEach(k=>{o[k]=String(o[k]||'')});return o}
+const emEscopo=r=>S.ubs==='*'||!S.ubs||r.ubs===S.ubs;
+function lista(){
+ const m=new Map();
+ IDX.forEach(r=>m.set(r.id,tipa(r)));
+ Object.values(PC).forEach(p=>{m.set(p.id,tipa(resumo(p)))});
+ DB.del.forEach(id=>m.delete(id));
+ return [...m.values()].filter(emEscopo);
+}
+function pendR(r){
+ const out=[];if(r.etapa==='alta')return out;
+ const add=(tipo,t)=>out.push({r,tipo,t});
+ if(r.alerta&&r.etapa!=='avaliacao_medica')add('crit','Sinal de alerta sem encaminhamento para avaliação médica');
+ const dc=diasDesde(r.criado);
+ if(r.etapa==='triagem'&&dc>=7)add('warn','Triagem aberta há '+dc+' dias');
+ if(!['triagem','avaliacao_medica','matriciamento'].includes(r.etapa)&&r.av1_soma==null)add('warn','Sem inventário de dor (Av1)');
+ if(['aval_individual','percurso_b'].includes(r.etapa)&&!r.cif_t0)add('warn','Sem Ficha CIF inicial (T0)');
+ const d1=diasDesde(r.av1_data);
+ if(r.av1_data&&r.av2_soma==null&&d1>=90)add('warn','Sem reavaliação há '+d1+' dias (o PCDT sugere reavaliar a cada 3 meses)');
+ else if(r.etapa==='percurso_b'&&r.encontros>=6&&!r.cif_t1)add('acc','Seis encontros feitos: falta a reavaliação (CIF T1 e inventário Av2)');
+ r.grupos_info.split('|').filter(Boolean).forEach(x=>{const [g,ini,rev]=x.split('@');const G=grupoPorId(g);if(G.revisaoDias>0&&!rev&&diasDesde(ini)>=G.revisaoDias)add('warn','Revisão de resposta pendente em "'+G.nome+'" ('+G.revisaoDias+' dias)')});
+ const u=diasDesde(r.ultima_evol||r.atualizado);
+ if(u>=45)add('warn','Sem registro há '+u+' dias');
+ return out;
+}
+
+/* ---------- permissões ---------- */
+const ehAdminRede=()=>ME.papel==='admin_rede';
+const ehAdmin=()=>ME.papel==='admin_rede'||ME.papel==='gestor_ubs';
+const podeEditar=()=>ME.papel!=='consulta';
+const ubsAcesso=()=>CFG.ubs.filter(u=>u.ativa!==false&&(ME.ubs.includes('*')||ME.ubs.includes(u.id)));
+
+/* ---------- persistência local e sincronização ---------- */
+function persist(){
+ clearTimeout(tPers);
+ tPers=setTimeout(()=>{
+  try{
+   DB.pend=DB.dirty.map(id=>PC[id]).filter(Boolean);
+   DB.pacientes=SYNC?[]:Object.values(PC);
+   DB.cfg=SYNC?null:CFG;
+   localStorage.setItem(KEY,JSON.stringify(DB));memOnly=false;
+  }catch(e){memOnly=true}
+  const el=document.getElementById('savemsg');if(el)el.textContent=savedMsg();
+ },200);
+}
+const savedMsg=()=>SYNC?(syncMsg||'Conectando à planilha…'):(memOnly?'Atenção: este navegador não permite guardar dados.':'Modo local: dados guardados só neste navegador.');
+function setSync(m){syncMsg=m;const el=document.getElementById('savemsg');if(el)el.textContent=m}
+const hhmm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const DOR_MAP={iniciar:'dorIniciar',listarResumos:'dorListarResumos',abrir:'dorAbrir',salvar:'dorSalvar',excluir:'dorExcluir',salvarCadastro:'dorSalvarCadastro',salvarConfig:'dorSalvarConfig',backup:'dorBackup'};
+const srv=(fn,...a)=>new Promise((ok,err)=>google.script.run.withSuccessHandler(ok).withFailureHandler(err)[DOR_MAP[fn]||fn](window.EQ_TOK,...a));
+const erroTxt=e=>String((e&&e.message)||e).replace(/^Error:\s*/,'');
+const clean=p=>JSON.stringify(p,(k,v)=>k[0]==='_'?undefined:v);
+function lerLocal(){
+ try{const t=localStorage.getItem(KEY);if(t){const d=JSON.parse(t);if(d&&d.v===2)return d}}catch(e){memOnly=true}
+ try{const t=localStorage.getItem(KEY1);if(t){const d=JSON.parse(t);if(d&&Array.isArray(d.pacientes))return {v:2,migrar:d.pacientes,pend:[],pacientes:[],dirty:[],del:[],ubs:'',ultimoBackup:d.ultimoBackup||''}}}catch(e){}
+ return null;
+}
+function markDirty(id){if(!SYNC)return;DB.del=DB.del.filter(x=>x!==id);if(!DB.dirty.includes(id))DB.dirty.push(id)}
+function markDel(id){if(!SYNC)return;DB.dirty=DB.dirty.filter(x=>x!==id);if(!DB.del.includes(id))DB.del.push(id)}
+function touch(p){p.atualizado=hoje();markDirty(p.id);persist();agendaPush()}
+function agendaPush(){if(!SYNC)return;if(!DB.dirty.length&&!DB.del.length)return;clearTimeout(tPush);setSync('Alterações pendentes…');tPush=setTimeout(push,1200)}
+async function push(){
+ if(!SYNC)return;
+ if(pushing){agendaPush();return}
+ pushing=true;
+ try{
+  for(const id of DB.del.slice()){await srv('excluir',id);DB.del=DB.del.filter(x=>x!==id);IDX=IDX.filter(r=>r.id!==id)}
+  for(const id of DB.dirty.slice()){
+   const p=PC[id];if(!p){DB.dirty=DB.dirty.filter(x=>x!==id);continue}
+   if(S.conflito[id])continue;
+   const r=await srv('salvar',clean(p),JSON.stringify(resumo(p)),p._base||0,false);
+   if(r&&r.conflito){S.conflito[id]=true;setSync('Conflito: outra pessoa alterou um paciente. Abra o paciente para resolver.');render();continue}
+   p._base=r.ts;p.ts=r.ts;DB.dirty=DB.dirty.filter(x=>x!==id);
+   IDX=IDX.filter(x=>x.id!==id);IDX.push(resumo(p));
+  }
+  persist();
+  if(!Object.keys(S.conflito).length)setSync('Sincronizado com a planilha às '+hhmm()+'.');
+ }catch(e){setSync('Erro ao gravar na planilha: '+erroTxt(e)+'. Os dados ficam neste navegador e serão enviados depois.')}
+ finally{pushing=false}
+}
+async function recarregar(){
+ const r=await srv('listarResumos',S.ubs==='*'||!S.ubs?null:[S.ubs]);
+ IDX=r;
+}
+async function boot(){
+ const d=lerLocal();
+ if(d){DB=Object.assign(DB,d)}
+ if(!SYNC){
+  if(DB.cfg)CFG=Object.assign(JSON.parse(JSON.stringify(DEF_CFG)),DB.cfg);
+  (DB.pacientes||[]).forEach(p=>{PC[p.id]=normaliza(p)});
+  (DB.migrar||[]).forEach(p=>{const n=normaliza(p);PC[n.id]=n});delete DB.migrar;
+  if(!Object.keys(PC).length)exemplos().forEach(p=>{PC[p.id]=p});
+  S.ubs=DB.ubs||'*';persist();S.boot='ok';render();return;
+ }
+ try{
+  const i=await srv('iniciar');
+  ME=i.me;CFG={ubs:i.cfg.ubs||[],profs:i.cfg.profs||[],grupos:i.cfg.grupos||[],crit:i.cfg.crit||JSON.parse(JSON.stringify(DEF_CFG.crit))};
+  CFG.crit=Object.assign(JSON.parse(JSON.stringify(DEF_CFG.crit)),CFG.crit);
+  const ac=ubsAcesso();
+  S.ubs=(DB.ubs&&(DB.ubs==='*'||ac.some(u=>u.id===DB.ubs)))?DB.ubs:(ac.length>1?'*':(ac[0]?ac[0].id:'*'));
+  (DB.pend||[]).forEach(p=>{PC[p.id]=normaliza(p);if(!DB.dirty.includes(p.id))DB.dirty.push(p.id)});
+  S.boot='ok';
+  S.view=(ME.papel==='admin_rede'&&!CFG.ubs.length)?'admin':(location.hash.slice(1)||'pacientes');
+  if(!VIEWS.includes(S.view))S.view='pacientes';
+  render();
+  await recarregar();setSync('Carregado da planilha às '+hhmm()+'.');render();
+  await push();
+ }catch(e){S.boot='erro';S.err=erroTxt(e);render()}
+}
+async function trocaUbs(v){S.ubs=v;DB.ubs=v;persist();if(SYNC){S.load=true;render();try{await recarregar()}catch(e){setSync('Erro ao carregar: '+erroTxt(e))}S.load=false}render()}
+async function abrirP(id){
+ if(PC[id]){S.pid=id;S.tab='triagem';S.av='av1';S.sel=null;S.resumo='';S.conf='';render();return}
+ setSync('Abrindo paciente…');
+ try{const t=await srv('abrir',id);const p=normaliza(JSON.parse(t));p._base=p.ts||0;PC[id]=p;S.pid=id;S.tab='triagem';S.av='av1';S.sel=null;S.resumo='';S.conf='';setSync('Sincronizado com a planilha às '+hhmm()+'.');render()}
+ catch(e){setSync('Erro ao abrir: '+erroTxt(e));render()}
+}
+async function resolverConflito(id,modo){
+ const p=PC[id];if(!p)return;
+ try{
+  if(modo==='meu'){const r=await srv('salvar',clean(p),JSON.stringify(resumo(p)),p._base||0,true);p._base=r.ts;p.ts=r.ts;DB.dirty=DB.dirty.filter(x=>x!==id)}
+  else{const t=await srv('abrir',id);const n=normaliza(JSON.parse(t));n._base=n.ts||0;PC[id]=n;DB.dirty=DB.dirty.filter(x=>x!==id)}
+  delete S.conflito[id];IDX=IDX.filter(x=>x.id!==id);IDX.push(resumo(PC[id]));persist();setSync('Conflito resolvido às '+hhmm()+'.');render();
+ }catch(e){setSync('Erro: '+erroTxt(e))}
+}
+async function salvaCad(tipo,obj){
+ if(SYNC)await srv('salvarCadastro',tipo,JSON.stringify(obj));
+ const L=CFG[tipo],i=L.findIndex(x=>x.id===obj.id);if(i>=0)L[i]=obj;else L.push(obj);persist();
+}
+async function salvaCrit(){if(SYNC)await srv('salvarConfig','crit',JSON.stringify(CFG.crit));persist()}
+
+/* exemplos (só no modo local) */
+function exemplos(){
+ const ub=CFG.ubs[0].id;
+ const a=normaliza({id:uid(),ex:true,ubs:ub,nome:'Exemplo 1 (fictício)',nasc:'1968-04-12',doc:'EX-001',cid:'M54.5',origem:'Alta da ortopedia (fluxo pós-alta)',queixa:'Dor lombar e cervical há mais de um ano, piora ao carregar peso.',eva:'6',criado:dAgo(70),atualizado:dAgo(4),caminho:'2',etapa:'percurso_b',aval:'B',percurso:'B',
+  clin:{duracao:'>12m',mecanismo:'nociceptiva',caract:{peso:true,tensao:true},padrao:'mecanico',sono:'ruim',humor:{ansiedade:true},meds:{paracetamol:true}},
+  grupos:[{g:'g_dor',ini:dAgo(63),fim:'',st:'ativo',rev:'',enc:{0:dAgo(63),1:dAgo(49),2:dAgo(35),3:dAgo(21),4:dAgo(14),5:dAgo(7)}}],
+  inv:{av1:{data:dAgo(68),r:{0:3,2:3,8:4,9:2},evn:'7',desc:'3',rmdq:{0:true,2:true,3:true,9:true,12:true,17:true,19:true,20:true,22:true},rmdqf:true},av2:{data:dAgo(6),r:{0:2,2:1,8:2},evn:'3',desc:'1',rmdq:{2:true,17:true,20:true},rmdqf:true}},
+  cif:{T0:{data:dAgo(68),q:{b2801:'3',b28013:'3',b28016:'2',b710:'2',b730:'2',b455:'2',b134:'3',s760:'2',d430:'3',d640:'2',d920:'3',e1101:'.1',e310:'+2'},obs:'Dor piora no fim do dia.'},T1:{data:dAgo(6),q:{b2801:'2',b28013:'2',b28016:'2',b710:'1',b730:'1',b455:'2',b134:'2',s760:'2',d430:'2',d640:'1',d920:'1',e1101:'0',e310:'+3'},obs:'Dorme melhor e voltou a caminhar.'},extras:[]},
+  evol:[{data:dAgo(7),prof:'Fisioterapia',texto:'Concluiu os 6 encontros. Plano de continuidade combinado.'}],
+  metas:[{t:'Caminhar 30 minutos, 3 vezes por semana',ok:true},{t:'Carregar compras em duas sacolas menores',ok:false}],desfecho:'segue',plano:'Alongamento diário de 10 minutos e caminhada com a vizinha.'});
+ const b=normaliza({id:uid(),ex:true,ubs:ub,nome:'Exemplo 2 (fictício)',nasc:'1975-09-30',doc:'EX-002',cid:'M17',origem:'Demanda da eSF',queixa:'Dor nos dois joelhos ao subir escada.',eva:'3',criado:dAgo(20),atualizado:dAgo(15),caminho:'1',esfDefiniu:true,etapa:'percurso_a',percurso:'A',clin:{duracao:'3-12m'},
+  grupos:[{g:'g_saude_mov',ini:dAgo(18),fim:'',st:'ativo',rev:'',enc:{}}],inv:{av1:{data:dAgo(18),r:{20:2,21:2},evn:'3',desc:'1',rmdq:{},rmdqf:false},av2:avVazio()}});
+ const c=normaliza({id:uid(),ex:true,ubs:ub,nome:'Exemplo 3 (fictício)',nasc:'1959-01-08',doc:'EX-003',origem:'Demanda espontânea',queixa:'Dor lombar com fraqueza na perna esquerda há duas semanas.',eva:'8',criado:dAgo(10),atualizado:dAgo(10),alertas:{neuro:true},etapa:'avaliacao_medica',clin:{duracao:'<3m'},evol:[{data:dAgo(10),prof:'eSF',texto:'Sinal de alerta neurológico. Agendada avaliação médica.'}]});
+ return [a,b,c];
+}
+
+
+/* ---------- telas gerais ---------- */
+const VIEWS=['painel','pacientes','fluxo','base','admin','dados'];
+const chip=(txt,tone)=>`<span class="chip tone-${tone}">${esc(txt)}</span>`;
+const etapaChip=e=>{const x=ET[e]||ET.triagem;return chip(x[1],x[2])};
+const profNome=id=>{const p=profPorId(id);return p?p.nome:''};
+
+function tela(msg,extra){return `<div class="card" style="max-width:560px;margin:40px auto"><h2>Dor na APS · Diadema</h2><p style="margin-top:8px">${msg}</p>${extra||''}</div>`}
+function shell(){
+ if(S.boot==='carregando')return tela('Conectando à planilha…');
+ if(S.boot==='erro'){
+  if(S.err.includes('NAO_CADASTRADO'))return tela('Seu e-mail ('+esc(S.err.split(':').pop().trim())+') não está cadastrado nesta rede. Peça ao administrador da rede para cadastrar você na aba Administração.');
+  if(S.err.includes('SEM_EMAIL'))return tela('Não foi possível identificar seu e-mail. Abra o app logado com a conta Google institucional. Se o problema continuar, o administrador deve conferir a opção "Executar como: Usuário que acessa o app" na implantação.');
+  return tela('Não foi possível iniciar: '+esc(S.err),'<div class="row" style="margin-top:12px"><button class="btn pri" data-act="reload">Tentar de novo</button></div>');
+ }
+ const ac=ubsAcesso();
+ const multi=ac.length>1||ME.ubs.includes('*');
+ const ubsSel=multi?`<label class="fld" style="min-width:180px"><span>UBS em foco</span><select id="ubsSel"><option value="*" ${S.ubs==='*'?'selected':''}>${ac.length>1?'Todas as minhas UBS':'Minha UBS'}</option>${ac.map(u=>`<option value="${esc(u.id)}" ${S.ubs===u.id?'selected':''}>${esc(u.nome)}</option>`).join('')}</select></label>`:`<div><span class="lbl">UBS</span><div><b>${esc(ac[0]?ac[0].nome:'—')}</b></div></div>`;
+ const abas=[['painel','Painel'],['pacientes','Pacientes'],['fluxo','Fluxo'],['base','Base técnica']].concat(ehAdmin()?[['admin','Administração']]:[]).concat([['dados','Dados']]);
+ const nav=abas.map(([v,t])=>`<button data-act="nav" data-v="${v}" ${S.view===v&&!S.pid?'aria-current="page"':''}>${t}</button>`).join('');
+ let body='';
+ if(S.pid&&PC[S.pid])body=viewPaciente(PC[S.pid]);else{S.pid=null;body={painel:viewPainel,pacientes:viewLista,fluxo:viewFluxo,base:viewBase,admin:viewAdmin,dados:viewDados}[S.view]()}
+ const quem=`${esc(ME.nome||ME.email||'Uso local')} · ${esc(PAPELN[ME.papel]||'')}`;
+ const aviso=ME.bootstrap?`<div class="banner"><span><b>Primeiro acesso.</b> Ninguém está cadastrado ainda, então todos entram como administrador. Cadastre a UBS e o seu perfil na aba Administração para ativar o controle de acesso.</span><button class="btn sm" data-act="nav" data-v="admin">Ir para Administração</button></div>`:'';
+ return `<header class="top"><div class="brand"><span class="lbl">Rede de cuidado da dor · eMulti Diadema</span><h1>Avaliação e acompanhamento da dor na APS</h1><span class="small muted">${quem}</span></div>${ubsSel}</header>
+  <nav class="nav" aria-label="Seções">${nav}</nav>${aviso}${S.load?'<div class="role-tip">Carregando…</div>':''}${body}
+  <footer class="foot"><span><span id="savemsg">${esc(savedMsg())}</span> ${SYNC?'<button class="btn sm" data-act="pull">Atualizar da planilha</button>':''}</span><span>Ferramenta de apoio. O registro oficial continua no PEC.</span></footer>`;
+}
+
+/* ----- Painel ----- */
+function viewPainel(){
+ const R=lista(),at=R.filter(r=>r.etapa!=='alta'),alt=R.filter(r=>r.etapa==='alta'),al=at.filter(r=>r.alerta);
+ const par=R.filter(r=>r.av1_soma!=null&&r.av2_soma!=null);
+ const evp=R.filter(r=>r.av1_evn>0&&r.av2_evn!=null).map(r=>pctMelhora(r.av1_evn,r.av2_evn));
+ const rmp=R.filter(r=>r.av1_rmdq>0&&r.av2_rmdq!=null).map(r=>pctMelhora(r.av1_rmdq,r.av2_rmdq));
+ const nm=(L,lim)=>L.filter(x=>x>=lim).length;
+ const base90=R.filter(r=>r.av1_data&&diasDesde(r.av1_data)>=90);
+ const ok90=base90.filter(r=>r.av2_soma!=null);
+ const cp=R.filter(r=>r.cif_t1>0);const cm=sum(cp.map(r=>r.cif_melhor||0)),cn=sum(cp.map(r=>r.cif_comp||0));
+ const pc=n=>n?Math.round(n)+'%':'—';
+ const cam=['1','2','3',''].map(c=>({l:c?'Caminho '+c+{1:' · direto aos grupos',2:' · Grupo Avaliativo',3:' · cuidado compartilhado'}[c]:'Caminho ainda não definido',v:at.filter(r=>r.caminho===c).length,tone:c?'':'warn'}));
+ const eta=ETAPAS.filter(e=>e[0]!=='alta').map(e=>({l:e[1],v:R.filter(r=>r.etapa===e[0]).length,tone:e[0]==='avaliacao_medica'?'crit':''}));
+ const gr=CFG.grupos.map(g=>({l:g.nome,v:at.filter(r=>r.grupos_ativos.split('|').includes(g.id)).length})).filter(x=>x.v>0);
+ const agg=[{},{}];par.forEach(r=>{[r.av1_reg,r.av2_reg].forEach((s,j)=>Object.entries(regObj(s)).forEach(([i,v])=>{agg[j][i]=(agg[j][i]||0)+v}))});
+ const rr=regRows(agg[0],agg[1]).slice(0,8);
+ const pend=R.flatMap(pendR);const o={crit:0,warn:1,acc:2};pend.sort((a,b)=>o[a.tipo]-o[b.tipo]);
+ const tile=(n,l,c)=>`<div class="stat ${c||''}"><b>${n}</b><span>${l}</span></div>`;
+ const ac=ubsAcesso();
+ const porUbs=(S.ubs==='*'&&ac.length>1)?`<section class="card"><h2>Por UBS</h2><div class="scroll"><table class="tbl"><thead><tr><th>UBS</th><th class="n">Em acompanhamento</th><th class="n">Alertas</th><th class="n">Altas</th><th class="n">Pendências</th><th class="n">Reavaliados em 90 dias</th></tr></thead><tbody>${ac.map(u=>{const x=R.filter(r=>r.ubs===u.id),a=x.filter(r=>r.etapa!=='alta');const b=x.filter(r=>r.av1_data&&diasDesde(r.av1_data)>=90);return `<tr><td><b>${esc(u.nome)}</b></td><td class="n">${a.length}</td><td class="n">${a.filter(r=>r.alerta).length}</td><td class="n">${x.length-a.length}</td><td class="n">${x.flatMap(pendR).length}</td><td class="n">${b.length?b.filter(r=>r.av2_soma!=null).length+' de '+b.length:'—'}</td></tr>`}).join('')}</tbody></table></div></section>`:'';
+ return `<div class="stack">
+  <div class="grid g4">${tile(at.length,'em acompanhamento')}${tile(al.length,'com sinal de alerta',al.length?'crit':'')}${tile(alt.length,'altas com plano de autocuidado')}${tile(base90.length?ok90.length+' de '+base90.length:'—','reavaliados em até 90 dias')}</div>
+  ${porUbs}
+  <div class="grid g2">
+   <section class="card"><h2>Funil: caminhos</h2>${hbars(cam,Math.max(1,at.length))}<h3 style="margin-top:16px">Etapa atual</h3>${hbars(eta,Math.max(1,R.length))}${fonte('local_funil')}</section>
+   <section class="card"><h2>Resultado</h2>
+    <p class="small muted">Pacientes com avaliação inicial e reavaliação. O PCDT considera melhora de 30% clinicamente significativa e de 50% ótimo resultado.</p>
+    <div class="grid g2" style="margin-top:10px">
+     <div class="stat"><b>${evp.length?pc(nm(evp,30)/evp.length*100):'—'}</b><span>com melhora de 30% ou mais na intensidade (${nm(evp,30)} de ${evp.length})</span></div>
+     <div class="stat"><b>${evp.length?pc(nm(evp,50)/evp.length*100):'—'}</b><span>com melhora de 50% ou mais (${nm(evp,50)} de ${evp.length})</span></div>
+     <div class="stat"><b>${rmp.length?pc(nm(rmp,30)/rmp.length*100):'—'}</b><span>com melhora de 30% ou mais no Roland-Morris (${nm(rmp,30)} de ${rmp.length})</span></div>
+     <div class="stat"><b>${cn?pc(cm/cn*100):'—'}</b><span>dos itens CIF comparáveis melhoraram (${cm} de ${cn})</span></div>
+    </div>
+    <h3 style="margin-top:16px">Pessoas por grupo</h3>${gr.length?hbars(gr,Math.max(1,...gr.map(x=>x.v))):'<p class="small muted">Nenhum paciente em grupo.</p>'}${fonte('pcdt_resp','pcdt_mon')}</section>
+  </div>
+  <section class="card"><h2>Regiões com mais dor (soma das notas, ${par.length} paciente(s) com Av1 e Av2)</h2>${rr.length?pairChart(rr):'<div class="empty">Ainda não há paciente com inventário inicial e reavaliação.</div>'}${fonte('local_inv','pcdt_loc')}</section>
+  <section class="card"><h2>Pendências (${pend.length})</h2>${pend.length?pend.slice(0,80).map(x=>`<button class="pend" data-act="open" data-id="${x.r.id}">${chip(x.tipo==='crit'?'Alerta':x.tipo==='acc'?'Reavaliar':'Pendente',x.tipo==='crit'?'crit':x.tipo==='acc'?'acc':'warn')}<span><b>${esc(x.r.nome||'(sem nome)')}</b><br><span class="muted small">${esc(x.t)}</span></span></button>`).join('')+(pend.length>80?'<p class="small muted">Mostrando as 80 primeiras.</p>':''):'<div class="empty">Nenhuma pendência.</div>'}</section>
+ </div>`;
+}
+
+/* ----- Lista ----- */
+function viewLista(){
+ const q=S.q.toLowerCase();
+ let L=lista().filter(r=>(!S.fe||r.etapa===S.fe)&&(!S.meus||r.resp===ME.id)&&(!q||(r.nome+' '+r.doc+' '+r.cid).toLowerCase().includes(q)));
+ L.sort((a,b)=>String(b.atualizado||'').localeCompare(String(a.atualizado||'')));
+ const total=L.length;L=L.slice(0,200);
+ const verUbs=S.ubs==='*'&&ubsAcesso().length>1;
+ const rows=L.map(r=>{
+  const inv=r.av1_soma!=null?`${r.av1_soma}${r.av2_soma!=null?' → '+r.av2_soma:''}`:'—';
+  const evn=r.av1_evn!=null?`${r.av1_evn}${r.av2_evn!=null?' → '+r.av2_evn:''}`:'—';
+  const c=r.cif_t0?('T0'+(r.cif_t1?' · T1':'')):'—';
+  const pend=DB.dirty.includes(r.id)?' '+chip('enviando','mut'):'';
+  return `<tr class="click" data-act="open" data-id="${esc(r.id)}" tabindex="0"><td><b>${esc(r.nome||'(sem nome)')}</b>${pend}<br><span class="muted small">${esc(idade(r.nasc))} ${esc(r.doc)}</span></td>${verUbs?`<td>${esc(ubsPorId(r.ubs).nome)}</td>`:''}<td>${etapaChip(r.etapa)}${r.alerta?' '+chip('Alerta','crit'):''}</td><td>${esc(r.caminho||'—')}</td><td class="n">${evn}</td><td class="n">${inv}</td><td>${c}</td><td class="muted small">${esc(profNome(r.resp)||'—')}</td><td class="muted small">${fmtD(r.ultima_evol||r.atualizado)}</td></tr>`}).join('');
+ const semUbs=!ubsAcesso().length;
+ return `<div class="stack"><div class="row" style="justify-content:space-between;align-items:flex-end"><div class="row" style="flex:1;min-width:0;align-items:flex-end"><label class="fld" style="flex:1;min-width:180px"><span>Buscar por nome, prontuário ou CID</span><input type="search" id="busca" value="${esc(S.q)}" autocomplete="off"></label>
+  <label class="fld"><span>Etapa</span><select id="fEtapa"><option value="">Todas</option>${ETAPAS.map(e=>`<option value="${e[0]}" ${S.fe===e[0]?'selected':''}>${e[1]}</option>`).join('')}</select></label>
+  <label class="chk"><input type="checkbox" id="meus" ${S.meus?'checked':''}><span>Só meus pacientes</span></label></div>
+  ${podeEditar()?`<button class="btn pri" data-act="novo" ${semUbs?'disabled':''}>+ Novo paciente</button>`:''}</div>
+  ${semUbs?'<div class="banner">Nenhuma UBS cadastrada. Vá em Administração para criar a UBS antes de cadastrar pacientes.</div>':''}
+  ${L.length?`<div class="card scroll" style="padding:6px"><table class="tbl"><thead><tr><th>Paciente</th>${verUbs?'<th>UBS</th>':''}<th>Etapa</th><th>Caminho</th><th class="n">Intensidade 0-10</th><th class="n">Soma Av1 → Av2</th><th>CIF</th><th>Responsável</th><th>Último registro</th></tr></thead><tbody>${rows}</tbody></table></div>${total>200?`<p class="small muted">Mostrando 200 de ${total}. Use a busca para filtrar.</p>`:''}`:`<div class="empty">${S.load?'Carregando…':'Nenhum paciente com este filtro. Use "Novo paciente" para começar a triagem.'}</div>`}
+  <p class="small muted">Dica: para reduzir a identificação, use só o número do prontuário ou as iniciais no campo nome.</p></div>`;
+}
+
+/* ----- Fluxo ----- */
+function viewFluxo(){
+ return `<div class="stack">
+ <section class="card"><h2>Dor crônica e movimento: três caminhos, um funil</h2><p class="muted" style="margin-top:4px">A eSF é a porta única. Daqui saem três caminhos, e a avaliação clínica, o inventário de dor, a Ficha CIF e o seguimento do app acompanham todos eles.</p>${fonte('local_funil','pcdt_gest')}</section>
+ <div class="flow">
+  <div class="card"><h3>Caminho 1 · direto aos grupos</h3><p class="small" style="margin-top:6px">A eSF já sabe do que o paciente precisa e encaminha para o grupo eMulti adequado, sem passar pelo avaliativo.</p></div>
+  <div class="card"><h3>Caminho 2 · Grupo Avaliativo</h3><p class="small" style="margin-top:6px">Educação Física e Terapia Ocupacional fazem a avaliação inicial. Resultado A: segue direto para os grupos. Resultado B: avaliação funcional individual e plano de cuidado. Depois, retorno para reavaliar.</p></div>
+  <div class="card"><h3>Caminho 3 · cuidado compartilhado</h3><p class="small" style="margin-top:6px">Casos mais complexos. A eSF e a eMulti discutem pelo PEC (matriciamento) e constroem um Projeto Terapêutico Singular. Há devolutiva à equipe.</p></div>
+ </div>
+ <div class="grid g2">
+  <section class="card"><h3>Percursos do Grupo de Dor</h3><p class="small" style="margin-top:6px"><b>Percurso A (leve):</b> grupos de movimento, auriculoterapia e mindfulness. <b>Percurso B (moderado):</b> 6 encontros de fisioterapia, com reavaliação pela mesma Ficha CIF.</p>${fonte('local_gdor','pcdt_edu')}</section>
+  <section class="card"><h3>Desfechos após a reavaliação</h3><ul class="t small">${DESFECHOS.slice(1).map(d=>`<li>${esc(d[1])}</li>`).join('')}</ul>${fonte('local_funil','pcdt_mon')}</section>
+ </div>
+ <section class="card"><h3>Sinais de alerta usados na triagem</h3><ul class="t small">${CFG.crit.alertas.filter(a=>a.ativo!==false).map(a=>`<li>${esc(a.t)} <span class="muted">(${esc((FONTES[a.fonte]||{}).t||'')})</span></li>`).join('')}</ul><p class="small muted" style="margin-top:8px">A lista é configurável na aba Administração, em Critérios.</p></section>
+ </div>`;
+}
+
+/* ----- Base técnica ----- */
+function viewBase(){
+ const mapa=[
+  ['Triagem: duração, sinais de alerta, determinantes sociais','pcdt_def, pcdt_hab, pcdt_ds, pcdt_padrao','Define se é dor crônica, o que exige avaliação médica antes do grupo e quando o contexto pede cuidado compartilhado.'],
+  ['Três caminhos e etapas do paciente','local_funil, local_fluxo, local_gdor','Reproduz o fluxo de trabalho da unidade, com a eSF como porta única.'],
+  ['Avaliação clínica: mecanismo, características, padrão, sono, humor, medicamentos','pcdt_anam, pcdt_car, pcdt_padrao, pcdt_hab, pcdt_med','Segue a anamnese do protocolo e destaca pontos para o médico da eSF.'],
+  ['DN4','pcdt_car','Separa dor neuropática provável (4 pontos ou mais) de nociceptiva.'],
+  ['Inventário de dor com mapa corporal','local_inv, pcdt_loc','Registra local e magnitude em 28 regiões, nas duas avaliações.'],
+  ['Intensidade 0 a 10 e descritores verbais','pcdt_int','Escalas aceitas pelo protocolo para registrar a evolução.'],
+  ['Roland-Morris','pcdt_func','Mede incapacidade por dor lombar em cada avaliação.'],
+  ['Ficha CIF resumida T0 e T1','cif, local_gdor','Mede funcionalidade e fatores ambientais com a linguagem comum da OMS.'],
+  ['Grupos, encontros e revisão de resposta','pcdt_edu, pcdt_ativ, pcdt_pics, pcdt_acu, pcdt_tcc','Oferece o cuidado multimodal e não medicamentoso previsto no protocolo.'],
+  ['Melhora de 30% e 50%','pcdt_resp','Critério de resposta ao tratamento aplicado à intensidade e ao Roland-Morris.'],
+  ['Reavaliação a cada 90 dias e plano de autocuidado','pcdt_mon','Organiza o monitoramento trimestral e o plano autogerido.'],
+  ['Cadastro de UBS, profissionais e grupos','marco, pcdt_gest','Permite escalar o uso na rede e manter o cuidado na APS com a eMulti como apoio.']];
+ const grupos=[['Protocolo clínico (PCDT)',Object.keys(FONTES).filter(k=>k.startsWith('pcdt_'))],['Documentos da unidade',Object.keys(FONTES).filter(k=>k.startsWith('local_')&&k!=='local_crit')],['Outras bases e critérios locais',['cif','marco','local_crit']]];
+ return `<div class="stack">
+ <section class="card"><h2>Base técnica</h2><p class="muted" style="margin-top:4px">Cada parte do app aponta a fonte que a justifica. As referências ao PCDT usam a numeração dos itens do texto da Portaria Conjunta SAES/SAPS/SECTICS nº 1, de 22/08/2024. Onde não há fonte direta, o app diz que é critério local.</p>
+ <div class="scroll" style="margin-top:10px"><table class="tbl"><thead><tr><th>Parte do app</th><th>Fontes</th><th>Justificativa</th></tr></thead><tbody>${mapa.map(m=>`<tr><td><b>${esc(m[0])}</b></td><td class="mono">${esc(m[1])}</td><td>${esc(m[2])}</td></tr>`).join('')}</tbody></table></div></section>
+ ${grupos.map(g=>`<section class="card"><h3>${g[0]}</h3>${g[1].map(k=>{const f=FONTES[k];return `<div class="srcitem"><b>${esc(f.t)}</b> <span class="mono muted">${k}</span><br><span class="muted small">${esc(f.r)}</span><p class="small">${esc(f.j)}</p></div>`}).join('')}</section>`).join('')}
+ <section class="card"><h3>Limites</h3><ul class="t small"><li>O app apoia a organização do cuidado. Não substitui o julgamento clínico nem o registro no PEC.</li><li>Os pontos sobre medicamentos são avisos para o médico da eSF. O app não prescreve.</li><li>Os textos do protocolo foram lidos na versão enviada pela equipe. Confira sempre a versão vigente.</li></ul></section></div>`;
+}
+
+/* ----- Administração ----- */
+const eg=p=>get(S.ed.obj,p);
+const einp=(path,label,o={})=>`<label class="fld"><span>${label}</span><input type="${o.type||'text'}" data-e="${path}" value="${esc(eg(path)==null?'':eg(path))}" placeholder="${esc(o.ph||'')}" autocomplete="off"></label>`;
+const esel=(path,label,opts)=>`<label class="fld"><span>${label}</span><select data-e="${path}">${opts.map(o=>`<option value="${esc(o[0])}" ${String(eg(path)||'')===String(o[0])?'selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+const echk=(path,label)=>`<label class="chk"><input type="checkbox" data-e="${path}" ${eg(path)?'checked':''}><span>${label}</span></label>`;
+const earr=(path,val,label)=>`<label class="chk"><input type="checkbox" data-ea="${path}" data-v="${esc(val)}" ${(eg(path)||[]).includes(val)?'checked':''}><span>${label}</span></label>`;
+function viewAdmin(){
+ if(!ehAdmin())return '<div class="empty">Esta área é só para gestores.</div>';
+ const subs=[['ubs','UBS'],['profs','Profissionais'],['grupos','Grupos'],['crit','Critérios']];
+ const wiz=(!CFG.ubs.length&&ehAdminRede())?`<div class="sug"><b>Configuração inicial.</b> Ainda não há UBS nem grupos. Você pode instalar a UBS Eldorado e os grupos do Projeto Grupo de Dor e depois editar tudo.<div class="row" style="margin-top:8px"><button class="btn pri" data-act="wizard">Instalar configuração inicial</button></div></div>`:'';
+ const msg=S.admMsg?`<div class="role-tip">${esc(S.admMsg)}</div>`:'';
+ let c='';
+ if(S.ed)c=formAdmin();
+ else c={ubs:admUbs,profs:admProfs,grupos:admGrupos,crit:admCrit}[S.adm]();
+ return `<div class="stack">${wiz}${msg}<div class="sub">${subs.map(s=>`<button data-act="admtab" data-v="${s[0]}" ${S.adm===s[0]?'aria-current="page"':''}>${s[1]}</button>`).join('')}</div>${c}</div>`;
+}
+const tabelaAdm=(titulo,tipo,cols,rows,podeNovo)=>`<section class="card"><div class="row" style="justify-content:space-between"><h2>${titulo}</h2>${podeNovo?`<button class="btn pri" data-act="ednew" data-t="${tipo}">+ Novo</button>`:''}</div>${rows.length?`<div class="scroll"><table class="tbl"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(r=>`<tr>${r.cells.map(x=>`<td>${x}</td>`).join('')}<td><button class="btn sm" data-act="edit" data-t="${tipo}" data-id="${esc(r.id)}">Editar</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nada cadastrado ainda.</div>'}</section>`;
+function admUbs(){
+ return tabelaAdm('UBS','ubs',['Nome','CNES','Distrito','Situação'],CFG.ubs.map(u=>({id:u.id,cells:[`<b>${esc(u.nome)}</b>`,esc(u.cnes||'—'),esc(u.distrito||'—'),u.ativa!==false?chip('ativa','ok'):chip('inativa','mut')]})),ehAdminRede())+`<p class="small muted">UBS não são apagadas, apenas inativadas, para não perder o histórico dos pacientes.</p>`;
+}
+function admProfs(){
+ const L=CFG.profs.filter(p=>ehAdminRede()||p.ubs.some(u=>ME.ubs.includes(u)));
+ return tabelaAdm('Profissionais','profs',['Nome','Categoria','Papel','UBS','E-mail','Situação'],L.map(p=>({id:p.id,cells:[`<b>${esc(p.nome)}</b>`,esc(CATN[p.cat]||p.cat||'—'),esc(PAPELN[p.papel]||p.papel),p.papel==='admin_rede'||p.ubs.includes('*')?'Toda a rede':esc(p.ubs.map(u=>ubsPorId(u).nome).join(', ')||'—'),esc(p.email||'—'),p.ativo!==false?chip('ativo','ok'):chip('inativo','mut')]})),podeEditar())
+ +(ME.bootstrap?`<div class="row"><button class="btn" data-act="edme">Cadastrar meu perfil de administrador</button></div>`:'')
+ +`<p class="small muted">O e-mail precisa ser o da conta Google que a pessoa usa para abrir o app. Quem não está cadastrado não consegue entrar.</p>`;
+}
+function admGrupos(){
+ const L=CFG.grupos.filter(g=>ehAdminRede()||g.ubs.includes('*')||g.ubs.some(u=>ME.ubs.includes(u)));
+ return tabelaAdm('Grupos e serviços','grupos',['Nome','Tipo','Onde é oferecido','Responsáveis','Horário','Situação'],L.map(g=>({id:g.id,cells:[`<b>${esc(g.nome)}</b>`,esc(GTIPON[g.tipo]||g.tipo),g.ubs.includes('*')?'Toda a rede':esc(g.ubs.map(u=>ubsPorId(u).nome).join(', ')||'—'),esc(g.profs.map(profNome).filter(Boolean).join(', ')||'—'),esc(g.horario||'—'),g.ativo!==false?chip('ativo','ok'):chip('inativo','mut')]})),ehAdmin())
+ +`<p class="small muted">Os profissionais vinculados a um grupo precisam estar cadastrados e atuar na UBS onde o grupo é oferecido. ${fonte('pcdt_pics','pcdt_acu')}</p>`;
+}
+function formAdmin(){
+ const t=S.ed.tipo,o=S.ed.obj;
+ const ubsOpts=(ehAdminRede()?CFG.ubs:ubsAcesso());
+ let f='';
+ if(t==='ubs'){
+  f=`<div class="grid g2">${einp('nome','Nome da UBS')}${einp('cnes','CNES')}${einp('distrito','Distrito ou região')}</div>${echk('ativa','UBS ativa')}`;
+ }else if(t==='profs'){
+  const papeis=PAPEIS.filter(p=>ehAdminRede()||p[0]!=='admin_rede');
+  f=`<div class="grid g2">${einp('nome','Nome')}${einp('email','E-mail da conta Google',{type:'text',ph:'nome@exemplo.com'})}${esel('cat','Categoria',CAT)}${esel('papel','Papel no sistema',papeis)}${einp('registro','Registro profissional (opcional)')}</div>
+  ${o.papel==='admin_rede'?'<p class="small muted">Administrador da rede enxerga todas as UBS.</p>':`<span class="lbl" style="display:block;margin-top:12px">UBS onde atua</span><div class="grid g3">${ubsOpts.map(u=>earr('ubs',u.id,esc(u.nome))).join('')}</div>`}
+  ${echk('ativo','Profissional ativo')}`;
+ }else if(t==='grupos'){
+  const profs=CFG.profs.filter(p=>p.ativo!==false&&(p.papel==='admin_rede'||o.ubs.includes('*')||p.ubs.some(u=>o.ubs.includes(u))));
+  f=`<div class="grid g2">${einp('nome','Nome do grupo ou serviço')}${esel('tipo','Tipo',GTIPOS)}${einp('inicio','Início',{type:'time'})}${einp('fim','Término',{type:'time'})}${einp('sala','Sala ou local')}${einp('vagas','Vagas (0 = sem limite)',{type:'number'})}${einp('revisaoDias','Revisão de resposta após (dias, 0 = não usar)',{type:'number'})}</div>
+  <span class="lbl" style="display:block;margin-top:12px">Dias da semana</span><div class="grid g3">${['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira'].map(d=>earr('dias',d,d)).join('')}</div>
+  <div class="grid g2" style="margin-top:12px">${esel('freq','Frequência',[['toda','Toda semana'],['quinzenal','Quinzenal, a partir de uma data'],['semanas','Semanas fixas do mês']])}${eg('freq')==='quinzenal'?einp('freqRef','Uma data em que o grupo acontece',{type:'date'}):''}${eg('freq')==='semanas'?esel('modoSem','Modo',[['apenas','Só nas semanas marcadas'],['exceto','Toda semana, exceto as marcadas']]):''}</div>
+  ${eg('freq')==='semanas'?`<div class="grid g3" style="margin-top:8px">${[['1','1ª semana'],['2','2ª semana'],['3','3ª semana'],['4','4ª semana'],['ultima','Última semana']].map(x=>earr('semanas',x[0],x[1])).join('')}</div>`:''}
+  <div style="margin-top:12px">${einp('desc','Descrição')}</div>
+  <span class="lbl" style="display:block;margin-top:12px">Onde é oferecido</span><div class="grid g3">${earr('ubs','*','<b>Toda a rede</b>')}${ubsOpts.map(u=>earr('ubs',u.id,esc(u.nome))).join('')}</div>
+  <span class="lbl" style="display:block;margin-top:12px">Profissionais responsáveis</span>${profs.length?`<div class="grid g3">${profs.map(p=>earr('profs',p.id,esc(p.nome)+' <span class="muted small">('+esc(CATN[p.cat]||'')+')</span>')).join('')}</div>`:'<p class="small muted">Cadastre profissionais da UBS escolhida para vincular aqui.</p>'}
+  ${profs.length?`<span class="lbl" style="display:block;margin-top:12px">Profissionais de apoio (participam só às vezes)</span><div class="grid g3">${profs.map(p=>earr('apoio',p.id,esc(p.nome))).join('')}</div>`:''}
+  <label class="fld" style="margin-top:12px"><span>Encontros (um por linha). Deixe vazio se o grupo não tem sequência fixa.</span><textarea data-e="sessoesTxt">${esc(eg('sessoesTxt')||'')}</textarea></label>
+  ${echk('aberto','Aberto para novas entradas (desmarque quando a turma lotar ou fechar)')}${echk('ativo','Grupo ativo (aparece para novos vínculos)')}`;
+ }
+ return `<section class="card"><h2>${S.ed.novo?'Novo cadastro':'Editar cadastro'}</h2>${f}${S.ed.erro?`<p class="small" style="color:var(--crit);margin-top:8px">${esc(S.ed.erro)}</p>`:''}<div class="row" style="margin-top:14px"><button class="btn pri" data-act="edsave">Salvar</button><button class="btn" data-act="edcancel">Cancelar</button></div></section>`;
+}
+function admCrit(){
+ const pode=ehAdminRede(),dis=pode?'':'disabled';
+ const fontes=Object.keys(FONTES).map(k=>[k,FONTES[k].t]);
+ const lista=(nome,chave)=>`<section class="card"><h3>${nome}</h3>${CFG.crit[chave].map((a,i)=>`<div class="row" style="flex-wrap:nowrap;margin:6px 0"><input type="checkbox" data-c="${chave}.${i}.ativo" ${a.ativo!==false?'checked':''} ${dis} aria-label="Ativo"><input type="text" data-c="${chave}.${i}.t" value="${esc(a.t)}" ${dis} style="flex:1"><select data-c="${chave}.${i}.fonte" ${dis} style="max-width:200px">${fontes.map(f=>`<option value="${f[0]}" ${a.fonte===f[0]?'selected':''}>${esc(f[1])}</option>`).join('')}</select></div>`).join('')}${pode?`<button class="btn sm" data-act="critadd" data-k="${chave}">+ Adicionar item</button>`:''}</section>`;
+ return `<div class="stack">
+ <p class="small muted">Estas listas valem para toda a rede. Desmarque um item para escondê-lo sem perder o histórico. ${pode?'':'Só o administrador da rede pode editar.'}</p>
+ ${lista('Sinais de alerta (levam à avaliação médica)','alertas')}${lista('Critérios de cuidado compartilhado (Caminho 3)','comp')}
+ <section class="card"><h3>Origens do encaminhamento</h3><label class="fld"><span>Uma por linha</span><textarea data-c="origens" ${dis}>${esc(CFG.crit.origens.join('\n'))}</textarea></label></section>
+ <section class="card"><h3>Itens da Ficha CIF resumida</h3>${CFG.crit.cif.map((a,i)=>`<div class="row" style="flex-wrap:nowrap;margin:6px 0"><input type="checkbox" data-c="cif.${i}.ativo" ${a.ativo!==false?'checked':''} ${dis} aria-label="Ativo"><span class="mono" style="min-width:64px">${esc(a.c)}</span><input type="text" data-c="cif.${i}.t" value="${esc(a.t)}" ${dis} style="flex:1"></div>`).join('')}${pode?`<div class="row" style="margin-top:8px"><input type="text" id="novoCifC" placeholder="Código (ex.: d450)" style="max-width:150px"><input type="text" id="novoCifT" placeholder="Título do item" style="flex:1"><button class="btn sm" data-act="cifadd">+ Adicionar</button></div>`:''}${fonte('cif')}</section>
+ ${pode?`<div class="row"><button class="btn pri" data-act="critsave">Salvar critérios</button></div>`:''}</div>`;
+}
+
+/* ----- Dados ----- */
+function viewDados(){
+ const fb=S.fb?`<div class="card"><h3>${esc(S.fb.nome)}</h3><p class="small muted">O download direto não está disponível aqui. Copie o texto abaixo e cole em um arquivo ou na planilha.</p><textarea id="fbtxt" style="min-height:160px;font-family:var(--f-mono);font-size:.8rem" readonly>${esc(S.fb.dados)}</textarea><div class="row" style="margin-top:8px"><button class="btn pri" data-act="copyfb">Copiar tudo</button><button class="btn" data-act="closefb">Fechar</button></div></div>`:'';
+ const imp=S.imp?`<div class="sug"><b>Arquivo lido: ${S.imp.pacientes.length} paciente(s).</b><div class="row" style="margin-top:8px"><button class="btn pri" data-act="impmerge">Importar</button><button class="btn" data-act="impcancel">Cancelar</button></div></div>`:'';
+ const nex=Object.values(PC).filter(p=>p.ex).length;
+ return `<div class="stack">
+ <section class="card"><h2>Exportar</h2><p class="small muted">${SYNC?'Os dados já ficam na planilha Google, na aba "Pacientes". ':''}A planilha CSV tem uma linha por paciente da UBS em foco, com as 28 regiões do inventário nas duas avaliações. Abre no Excel e no Planilhas Google.</p>
+  <div class="row" style="margin-top:10px"><button class="btn pri" data-act="expcsv">Exportar planilha (CSV)</button>${(!SYNC||ehAdminRede())?'<button class="btn" data-act="expjson">Backup completo (JSON)</button>':''}</div></section>${fb}
+ ${podeEditar()?`<section class="card"><h2>Importar</h2><p class="small muted">Aceita o backup JSON desta versão ou da versão anterior (UBS Eldorado). Os pacientes entram na UBS em foco.</p><div class="row"><input type="file" id="impfile" accept=".json,application/json" style="max-width:100%"></div>
+  <label class="fld" style="margin-top:10px"><span>Ou cole o conteúdo do backup aqui</span><textarea id="imptxt" style="font-family:var(--f-mono);font-size:.8rem"></textarea></label><div class="row" style="margin-top:8px"><button class="btn" data-act="imptxt">Ler texto colado</button></div><div style="margin-top:10px">${imp}</div></section>`:''}
+ <section class="card"><h2>Cuidados com os dados (LGPD)</h2><ul class="t small"><li>${SYNC?'Os dados ficam na planilha Google da rede. O navegador guarda uma cópia temporária só dos pacientes com envio pendente.':'Modo local: os dados ficam só no navegador deste computador.'}</li><li>Compartilhe a planilha apenas com quem trabalha no cuidado desses pacientes.</li><li>Dados de saúde são sensíveis. Prefira número de prontuário ou iniciais e não envie arquivos por aplicativo de mensagem.</li><li>O registro oficial continua no PEC. Use "Copiar resumo para o PEC" na aba Seguimento.</li></ul></section>
+ ${!SYNC?`<section class="card"><h2>Limpeza</h2><div class="row">${nex?`<button class="btn" data-act="rmex">Remover os ${nex} paciente(s) de exemplo</button>`:'<span class="small muted">Sem pacientes de exemplo.</span>'}${S.conf==='tudo'?`<span class="small"><b>Apagar todos os dados?</b></span><button class="btn dng" data-act="clearall">Sim, apagar tudo</button><button class="btn" data-act="noconf">Cancelar</button>`:'<button class="btn dng" data-act="askclear">Apagar todos os dados</button>'}</div></section>`:''}</div>`;
+}
+
+/* exportação */
+function csv(){
+ const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""').replace(/\r?\n/g,' ')+'"';
+ const cols=['id','ubs','nome','nascimento','prontuario_cns','cid','responsavel','etapa','caminho','percurso','alerta','mecanismo','av1_data','av1_soma','av1_intensidade','av1_roland_morris','av2_data','av2_soma','av2_intensidade','av2_roland_morris','cif_t0_itens','cif_t1_itens','cif_comparaveis','cif_melhoraram','encontros','grupos','criado','atualizado','ultimo_registro','desfecho',...REG.map(r=>'Av1 '+r),...REG.map(r=>'Av2 '+r)];
+ const rows=lista().map(r=>{const a=regObj(r.av1_reg),b=regObj(r.av2_reg);
+  return [r.id,ubsPorId(r.ubs).nome,r.nome,r.nasc,r.doc,r.cid,profNome(r.resp),(ET[r.etapa]||[])[1],r.caminho,r.percurso,r.alerta?'sim':'',r.mecanismo,r.av1_data,r.av1_soma,r.av1_evn,r.av1_rmdq,r.av2_data,r.av2_soma,r.av2_evn,r.av2_rmdq,r.cif_t0,r.cif_t1,r.cif_comp,r.cif_melhor,r.encontros,r.grupos.split('|').filter(Boolean).map(g=>grupoPorId(g).nome).join(' | '),r.criado,r.atualizado,r.ultima_evol,r.desfecho,...REG.map((_,i)=>a[i]||''),...REG.map((_,i)=>b[i]||'')].map(q).join(';')});
+ return '\uFEFF'+cols.map(q).join(';')+'\r\n'+rows.join('\r\n');
+}
+async function baixar(nome,dados,backup){
+ let d=null;try{d=await (window.claude&&window.claude.use?window.claude.use('downloads'):null)}catch(e){d=null}
+ if(d){try{await d.save({filename:nome,data:dados});if(backup){DB.ultimoBackup=hoje();persist()}toast('Arquivo salvo.');render();return}catch(e){if(e&&e.code==='declined'){toast('Download cancelado.');return}}}
+ if(SYNC){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dados],{type:'text/plain;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();a.remove()}catch(e){}}
+ S.fb={nome,dados};if(backup){DB.ultimoBackup=hoje();persist()}render();
+}
+async function copiar(txt,fallbackId){
+ try{await navigator.clipboard.writeText(txt);toast('Copiado.');return true}catch(e){const el=$(fallbackId);if(el){el.focus();el.select();toast('Selecione e copie o texto (Ctrl+C).')}return false}
+}
+let tt=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},2600)}
+
+
+/* ---------- paciente ---------- */
+const fv=(p,path)=>{const v=get(p,path);return v==null?'':v};
+const inp=(p,path,label,o={})=>`<label class="fld"><span>${label}</span><input type="${o.type||'text'}" data-f="${path}" value="${esc(fv(p,path))}" placeholder="${esc(o.ph||'')}" ${o.n?'data-n':''} ${o.rc?'data-rc':''} ${o.max!=null?`max="${o.max}" min="0"`:''} autocomplete="off"></label>`;
+const txa=(p,path,label,ph)=>`<label class="fld"><span>${label}</span><textarea data-f="${path}" placeholder="${esc(ph||'')}">${esc(fv(p,path))}</textarea></label>`;
+const chk=(p,path,label,r)=>`<label class="chk"><input type="checkbox" data-f="${path}" ${get(p,path)?'checked':''} ${r?'data-r':''}><span>${label}</span></label>`;
+const sel=(p,path,label,opts,r)=>`<label class="fld"><span>${label}</span><select data-f="${path}" ${r?'data-r':''}>${opts.map(o=>{const v=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;return `<option value="${esc(v)}" ${String(fv(p,path))===String(v)?'selected':''}>${esc(t)}</option>`}).join('')}</select></label>`;
+const addDias=(s,n)=>{if(!s)return '';const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)};
+
+function sugestao(p){
+ const al=CFG.crit.alertas.filter(a=>a.ativo!==false&&p.alertas[a.k]);
+ if(al.length)return {c:'med',crit:true,t:'Sinal de alerta: avaliação médica na eSF antes de entrar nos grupos. Se necessário, nova regulação.',why:al.map(a=>a.t)};
+ const cx=CFG.crit.comp.filter(a=>a.ativo!==false&&p.comp[a.k]);
+ if(cx.length)return {c:'3',t:'Caminho 3: cuidado compartilhado. Discussão do caso com a eMulti pelo PEC (matriciamento) e construção de PTS.',why:cx.map(a=>a.t)};
+ if(p.esfDefiniu)return {c:'1',t:'Caminho 1: encaminhamento direto aos grupos, porque a eSF já definiu a necessidade.',why:[]};
+ return {c:'2',t:'Caminho 2: passar pelo Grupo Avaliativo (Educação Física e Terapia Ocupacional).',why:[]};
+}
+function notasTriagem(p){
+ const n=[];
+ if(p.clin.duracao==='<3m')n.push(['warn','Dor há menos de 3 meses: pelo PCDT, dor crônica é a que passa de 3 meses. Confirme com a eSF se este é o fluxo certo. (item 1)']);
+ if(/^M1[67]/i.test(p.cid||''))n.push(['acc','Osteoartrite de joelho ou quadril: o PCDT orienta fisioterapia logo após o diagnóstico. Considere o Percurso B. (item 6.1.2)']);
+ if(p.riscoCardio)n.push(['warn','Doença cardíaca ou fator de risco: avaliação do médico antes de atividade física intensa. (item 6.1.2)']);
+ medAvisos(p).forEach(m=>n.push(['warn',m]));
+ return n;
+}
+function medAvisos(p){
+ const m=p.clin.meds,L=[];
+ if(m.op_fraco||m.op_forte)L.push('Uso de opioide: o PCDT não recomenda uso prolongado em dor não oncológica. Levar para o médico da eSF reavaliar. (item 6.2.9)');
+ if(m.relax)L.push('Relaxante muscular: o PCDT não recomenda. Avisar o médico da eSF. (item 6.2.3)');
+ if(m.ains)L.push('AINE: o médico deve avaliar risco gastrointestinal, cardiovascular e renal, com menor dose pelo menor tempo. (itens 6.2.1.1 e 7)');
+ if(m.ains&&m.aas)L.push('AINE junto com AAS: na osteoartrite de joelho e quadril o PCDT orienta paracetamol ou dipirona em vez de AINE. Avisar o médico. (item 6.2.1.1)');
+ return L;
+}
+function sevSug(p){
+ const e=num(p.inv.av1.evn!==''?p.inv.av1.evn:p.eva),n=invN(p.inv.av1),med=n?invSoma(p.inv.av1)/n:null;
+ if(e==null&&med==null)return null;
+ return ((e!=null&&e>=4)||(med!=null&&med>2))?{p:'B',t:'Percurso B (moderado): 6 encontros de fisioterapia.'}:{p:'A',t:'Percurso A (leve): grupos de movimento, auriculoterapia ou mindfulness.'};
+}
+function dicaMec(p){
+ const c=p.clin.caract,L=[];
+ const neuro=['queim','frio','choque','formig','adorm','alfin','coceira'].filter(k=>c[k]).length;
+ const noc=['peso','tensao','dolor','pontada'].some(k=>c[k]);
+ const feito=p.clin.dn4.data||Object.values(p.clin.dn4.r).some(Boolean);
+ if(feito){const s=dn4Score(p.clin.dn4);L.push(s>=4?`DN4 com ${s} de 10: sugere dor neuropática.`:`DN4 com ${s} de 10: abaixo de 4, dor nociceptiva é mais provável.`)}
+ else if(neuro>=1)L.push('Há características de dor neuropática: aplique o DN4 abaixo.');
+ if(c.difusa)L.push('Dor difusa: considerar componente nociplástico (por exemplo, fibromialgia). Avaliação médica.');
+ if(noc&&!neuro)L.push('Peso, tensão e dolorimento sugerem dor nociceptiva.');
+ return L;
+}
+function melhoraChip(pct){
+ if(pct==null)return '';
+ if(pct>=50)return chip(pct+'%: ótimo resultado','ok');
+ if(pct>=30)return chip(pct+'%: clinicamente significativa','ok');
+ if(pct>0)return chip(pct+'%: melhora parcial','warn');
+ return chip(pct+'%: sem melhora','crit');
+}
+function melhoraBox(p){
+ const a=p.inv.av1,b=p.inv.av2;
+ const ea=num(a.evn),eb=num(b.evn),ra=rmdqOk(a)?rmdqN(a):null,rb=rmdqOk(b)?rmdqN(b):null;
+ const L=[];
+ if(ea!=null&&eb!=null)L.push(['Intensidade (0 a 10)',ea+' → '+eb,melhoraChip(pctMelhora(ea,eb))]);
+ if(ra!=null&&rb!=null)L.push(['Roland-Morris (0 a 24)',ra+' → '+rb,melhoraChip(pctMelhora(ra,rb))]);
+ if(invN(a)&&invN(b))L.push(['Soma do inventário',invSoma(a)+' → '+invSoma(b),melhoraChip(pctMelhora(invSoma(a),invSoma(b)))]);
+ if(!L.length)return '<p class="small muted">A comparação aparece quando as duas avaliações têm intensidade, Roland-Morris ou regiões marcadas.</p>';
+ return `<div class="scroll"><table class="tbl"><tbody>${L.map(x=>`<tr><td>${x[0]}</td><td class="n mono">${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div><p class="small muted" style="margin-top:6px">Critério do PCDT: 30% de melhora é clinicamente significativa e 50% é ótimo resultado (item 6.2.9).</p>`;
+}
+
+function viewPaciente(p){
+ const tabs=[['triagem','Triagem'],['clin','Avaliação clínica'],['inv','Inventário e escalas'],['cif','Ficha CIF'],['seg','Seguimento e alta']];
+ const ia=invN(p.inv.av1),ib=invN(p.inv.av2),cr=cifResumo(p);
+ const pill=(l,v)=>`<div class="stat"><span>${l}</span><b style="font-size:1.3rem">${v}</b></div>`;
+ const ro=!podeEditar();
+ const cx=p._cross||{};const crossBox=(cx.presencas||cx.autonomiaPts)?`<div class="role-tip" style="margin:0">📊 <b>Cruzamento UBS:</b> ${cx.presencas||0} presença(s) nos grupos${cx.ultimaPresenca?' (última: '+esc(cx.ultimaPresenca)+')':''}${cx.autonomiaPts?' · Autonomia: '+esc(cx.autonomiaPts)+' pts':''}${cx.grupos?' · '+esc(cx.grupos):''}</div>`:'';
+ const conf=S.conflito[p.id]?`<div class="sug crit"><b>Conflito de edição.</b> Outra pessoa salvou este paciente depois que você o abriu. Escolha qual versão manter.<div class="row" style="margin-top:8px"><button class="btn" data-act="confserver" data-id="${esc(p.id)}">Usar a versão da planilha (perde minhas alterações)</button><button class="btn dng" data-act="confmeu" data-id="${esc(p.id)}">Sobrescrever com a minha versão</button></div></div>`:'';
+ return `<div class="stack">
+ <div class="row" style="justify-content:space-between"><div style="min-width:0"><button class="btn sm" data-act="back">← Pacientes</button>
+  <h2 style="margin-top:10px">${esc(p.nome||'(sem nome)')}${p.ex?'<span class="ex">exemplo</span>':''}</h2><div class="row" style="margin-top:4px">${etapaChip(p.etapa)}${temAlerta(p)?chip('Sinal de alerta','crit'):''}<span class="muted small">${esc(ubsPorId(p.ubs).nome)} · ${esc(idade(p.nasc))} ${esc(p.doc)} ${esc(p.cid)}</span></div></div>
+  <div class="row"><button type="button" class="btn sm pri" onclick="window.EQ_ABRIR_FICHA&&window.EQ_ABRIR_FICHA()">🖨️ Ficha A4</button>${ro?chip('somente consulta','mut'):S.conf==='del'?`<span class="small"><b>Excluir este paciente?</b></span><button class="btn dng sm" data-act="del">Sim, excluir</button><button class="btn sm" data-act="noconf">Cancelar</button>`:(ehAdmin()||SYNC===false?'<button class="btn sm dng" data-act="askdel">Excluir</button>':'')}</div></div>
+ ${conf}${crossBox}
+ <div class="grid g4" id="pstats">${pill('Inventário (soma)',ia?invSoma(p.inv.av1)+(ib?' → '+invSoma(p.inv.av2):''):'—')}${pill('Intensidade 0 a 10',(p.inv.av1.evn!==''?p.inv.av1.evn:(p.eva||'—'))+(p.inv.av2.evn!==''?' → '+p.inv.av2.evn:''))}${pill('CIF itens que melhoraram',cr.n?cr.m+' de '+cr.n:'—')}${pill('Encontros feitos',encTotal(p))}</div>
+ <div class="sub" role="tablist">${tabs.map(t=>`<button data-act="tab" data-v="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${t[1]}</button>`).join('')}</div>
+ <fieldset ${ro?'disabled':''} style="border:0;padding:0;margin:0;min-width:0">${{triagem:tabTriagem,clin:tabClin,inv:tabInv,cif:tabCif,seg:tabSeg}[S.tab](p)}</fieldset></div>`;
+}
+
+function tabTriagem(p){
+ const s=sugestao(p),notas=notasTriagem(p);
+ const pc=(v,t,d)=>`<label class="path"><input type="radio" name="cam" data-f="caminho" data-r value="${v}" ${p.caminho===v?'checked':''}><h3>${t}</h3><p class="small muted" style="margin-top:4px">${d}</p></label>`;
+ const profsUbs=CFG.profs.filter(x=>x.ativo!==false&&(x.papel==='admin_rede'||x.ubs.includes('*')||x.ubs.includes(p.ubs)));
+ const alertas=CFG.crit.alertas.filter(a=>a.ativo!==false),comp=CFG.crit.comp.filter(a=>a.ativo!==false);
+ return `<div class="grid g2">
+ <section class="card"><h3>Identificação</h3><div class="grid g2">${inp(p,'nome','Nome ou iniciais')}${inp(p,'nasc','Data de nascimento',{type:'date'})}${inp(p,'doc','Prontuário ou CNS')}${inp(p,'cid','CID')}
+  ${sel(p,'ubs','UBS de acompanhamento',ubsAcesso().map(u=>[u.id,u.nome]).concat(ubsAcesso().some(u=>u.id===p.ubs)?[]:[[p.ubs,ubsPorId(p.ubs).nome]]),true)}${sel(p,'resp','Profissional responsável',[['','—']].concat(profsUbs.map(x=>[x.id,x.nome+' ('+(CATN[x.cat]||'')+')'])))}
+  ${sel(p,'origem','Origem do encaminhamento',['',...CFG.crit.origens])}${sel(p,'clin.duracao','Tempo de dor',[['','—'],['<3m','Menos de 3 meses'],['3-12m','3 a 12 meses'],['>12m','Mais de 12 meses']],true)}</div>
+  <div class="grid g2" style="margin-top:12px">${inp(p,'eva','Intensidade geral hoje (0 a 10)',{type:'number',max:10,n:true})}</div>
+  <div style="margin-top:12px">${txa(p,'queixa','Queixa principal e contexto (trabalho, cuidado com a família, rotina)','Ex.: dor lombar ao carregar peso, cuida de dois netos')}</div>${fonte('pcdt_def','pcdt_anam','local_fluxo')}</section>
+ <section class="card"><h3>Sinais de alerta</h3><p class="small muted">Marque se presente. Qualquer um leva à avaliação médica antes do grupo.</p>${alertas.map(a=>chk(p,'alertas.'+a.k,esc(a.t),true)).join('')}${fonte('pcdt_hab','pcdt_padrao','local_crit')}</section>
+ </div>
+ <section class="card"><h3>Contexto do cuidado</h3><p class="small muted">Marque o que se aplica. Qualquer item sugere cuidado compartilhado (Caminho 3).</p><div class="grid g2">${comp.map(a=>chk(p,'comp.'+a.k,esc(a.t),true)).join('')}${chk(p,'esfDefiniu','A eSF já definiu o grupo adequado (Caminho 1)',true)}${chk(p,'riscoCardio','Doença cardíaca ou fator de risco cardiovascular',true)}</div>${fonte('pcdt_ds','pcdt_ativ','local_funil')}</section>
+ ${notas.length?`<div class="stack" style="gap:8px">${notas.map(n=>`<div class="sug ${n[0]==='warn'?'crit':''}">${esc(n[1])}</div>`).join('')}</div>`:''}
+ <div class="sug ${s.crit?'crit':''}"><b>Sugestão:</b> ${esc(s.t)}${s.why.length?`<ul class="t small">${s.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}<div class="row" style="margin-top:8px"><button class="btn pri sm" data-act="applysug">Aplicar sugestão</button><span class="small muted">A decisão é da equipe. Você pode escolher outro caminho abaixo.</span></div></div>
+ <section class="card"><h3>Caminho escolhido</h3><div class="grid g3">${pc('1','Caminho 1','Direto aos grupos eMulti.')}${pc('2','Caminho 2','Grupo Avaliativo (Ed. Física e TO).')}${pc('3','Caminho 3','Cuidado compartilhado, matriciamento no PEC e PTS.')}</div>
+  ${p.caminho==='2'?`<div class="grid g2" style="margin-top:12px">${sel(p,'aval','Resultado do grupo avaliativo',[['','Ainda não avaliado'],['A','A · segue direto para os grupos'],['B','B · avaliação funcional individual']],true)}</div>`:''}
+  <div class="grid g2" style="margin-top:12px">${sel(p,'etapa','Etapa atual',ETAPAS.map(e=>[e[0],e[1]]),true)}</div>${fonte('local_funil')}</section>`;
+}
+
+function tabClin(p){
+ const c=p.clin,dica=dicaMec(p),ds=dn4Score(c.dn4);
+ const dg=[...new Set(DN4.map(x=>x.g))].map(g=>`<div style="margin-top:8px"><span class="lbl">${esc(g)}</span>${DN4.filter(x=>x.g===g).map(x=>chk(p,'clin.dn4.r.'+x.k,esc(x.t),true)).join('')}</div>`).join('');
+ const mavisos=medAvisos(p);
+ return `<div class="stack">
+ <section class="card"><h3>Características da dor</h3><div class="grid g4">${CARACT.map(x=>chk(p,'clin.caract.'+x[0],x[1],true)).join('')}</div>
+  <div class="grid g2" style="margin-top:12px">${sel(p,'clin.mecanismo','Mecanismo provável (hipótese da equipe)',[['','—'],['nociceptiva','Nociceptiva'],['neuropatica','Neuropática'],['nociplastica','Nociplástica'],['mista','Mista']])}${sel(p,'clin.padrao','Padrão da dor',[['','—'],['mecanico','Mecânico (piora com carga, melhora com repouso)'],['inflamatorio','Inflamatório (pior de manhã e à noite)']],true)}</div>
+  ${chk(p,'clin.rigidez','Rigidez matinal de uma hora ou mais')}
+  ${dica.length?`<div class="sug" style="margin-top:10px">${dica.map(d=>`<div>${esc(d)}</div>`).join('')}</div>`:''}${fonte('pcdt_car','pcdt_padrao','pcdt_def')}</section>
+ <section class="card"><h3>DN4 (dor neuropática)</h3><p class="small muted">Marque o que está presente. Os itens de exame são do profissional.</p>${inp(p,'clin.dn4.data','Data de aplicação',{type:'date'})}${dg}
+  <div class="sug" style="margin-top:12px"><b>Escore: ${ds} de 10.</b> ${ds>=4?'4 ou mais: dor neuropática provável.':'Abaixo de 4: dor nociceptiva é mais provável.'}</div>${fonte('pcdt_car')}</section>
+ <div class="grid g2">
+  <section class="card"><h3>História e fatores</h3>${txa(p,'clin.periodo','Quando a dor piora e melhora (manhã, fim da tarde, noite, acorda pela dor?)')}<div style="margin-top:10px">${txa(p,'clin.fatores','O que alivia e o que agrava (trabalho, posturas, atividades)')}</div><div style="margin-top:10px">${txa(p,'clin.prev','Traumas, cirurgias e tratamentos anteriores, com resultado')}</div><div style="margin-top:10px">${txa(p,'clin.exp','Expectativas e crenças do paciente sobre a dor e o tratamento')}</div>${fonte('pcdt_anam','pcdt_padrao')}</section>
+  <section class="card"><h3>Sono, humor e hábitos</h3>${sel(p,'clin.sono','Qualidade do sono',[['','—'],['bom','Boa'],['regular','Regular'],['ruim','Ruim, fragmentada ou com insônia']])}
+   <span class="lbl" style="display:block;margin-top:12px">Humor e comportamento</span>${chk(p,'clin.humor.ansiedade','Ansiedade')}${chk(p,'clin.humor.depressao','Sintomas depressivos')}${chk(p,'clin.humor.catastrofico','Pensamentos catastróficos sobre a dor')}${chk(p,'clin.humor.medo','Medo de se movimentar por causa da dor')}
+   <span class="lbl" style="display:block;margin-top:12px">Hábitos</span>${chk(p,'clin.hab.tabaco','Tabagismo')}${chk(p,'clin.hab.alcool','Álcool ou outras substâncias')}${chk(p,'clin.hab.sedentario','Sedentarismo')}${chk(p,'clin.hab.obesidade','Excesso de peso')}${fonte('pcdt_hab','pcdt_ativ','pcdt_tcc')}</section>
+ </div>
+ <section class="card"><h3>Determinantes sociais</h3>${txa(p,'clin.social','Trabalho, renda, cuidado com outras pessoas, violência, discriminação, acesso aos serviços','Acolha a história de vida. Se houver violência, siga o fluxo da rede.')}${fonte('pcdt_ds')}</section>
+ <section class="card"><h3>Medicamentos em uso para dor</h3><div class="grid g2">${MEDS.map(x=>chk(p,'clin.meds.'+x[0],x[1],true)).join('')}</div>
+  ${mavisos.length?`<div class="stack" style="gap:8px;margin-top:10px">${mavisos.map(m=>`<div class="sug crit">${esc(m)}</div>`).join('')}</div>`:''}<p class="small muted" style="margin-top:8px">Os avisos são para o médico da eSF decidir. O app não prescreve.</p>${fonte('pcdt_med')}</section></div>`;
+}
+
+function tabInv(p){
+ const A=p.inv[S.av],r=A.r,n=invN(A),tot=invSoma(A);
+ const selR=S.sel,v=selR!=null?(r[selR]||0):0;
+ const dist=[5,4,3,2,1].map(k=>[k,Object.values(p.inv.av1.r).filter(x=>x===k).length,Object.values(p.inv.av2.r).filter(x=>x===k).length]);
+ const mx=Math.max(1,...dist.flatMap(d=>[d[1],d[2]]));
+ const both=invN(p.inv.av1)&&invN(p.inv.av2);
+ const marked=Object.keys(r).map(Number).sort((a,b)=>r[b]-r[a]||a-b).map(i=>`<button class="mk" data-act="reg" data-i="${i}"><b class="b${r[i]}">${r[i]}</b>${esc(REG[i])}</button>`).join('');
+ const rq=RMDQ.map((t,i)=>chk(p,`inv.${S.av}.rmdq.${i}`,`${i+1}. ${esc(t)}`,true)).join('');
+ return `<div class="stack">
+ <div class="row"><div class="sub" style="margin:0"><button data-act="av" data-v="av1" ${S.av==='av1'?'aria-current="page"':''}>Avaliação inicial (Av1)</button><button data-act="av" data-v="av2" ${S.av==='av2'?'aria-current="page"':''}>Reavaliação (Av2)</button></div>
+  <label class="fld"><span>Data da ${S.av==='av1'?'avaliação inicial':'reavaliação'}</span><input type="date" data-f="inv.${S.av}.data" value="${esc(A.data)}"></label>
+  ${S.av==='av2'&&!n&&invN(p.inv.av1)?`<button class="btn sm" data-act="copyav1">Partir das notas da Av1</button>`:''}</div>
+ <section class="card"><div class="mapbox"><div>${bodyMap(r,selR)}</div>
+  <div class="stack"><div><h3>${selR!=null?esc(REG[selR]):'Escolha uma região'}</h3><p class="small muted">Toque na região do corpo e marque a nota de 1 (menor) a 5 (maior). A nota 0 limpa a região.</p></div>
+   <label class="fld"><span>Região (alternativa ao mapa)</span><select id="regSel"><option value="">—</option>${REG.map((x,i)=>`<option value="${i}" ${selR===i?'selected':''}>${i} · ${esc(x)}</option>`).join('')}</select></label>
+   <div class="pick" role="group" aria-label="Nota da região">${[0,1,2,3,4,5].map(k=>`<button class="b${k} ${selR!=null&&v===k?'on':''}" data-act="setv" data-v="${k}" ${selR==null?'disabled':''} aria-label="Nota ${k}">${k}</button>`).join('')}</div>
+   <div><span class="lbl">Regiões marcadas (${n})</span><div style="margin-top:6px">${marked||'<span class="muted small">Nenhuma região marcada.</span>'}</div></div>
+   <div class="grid g3"><div class="stat"><b>${tot}</b><span>soma das notas</span></div><div class="stat"><b>${n}</b><span>regiões com dor</span></div><div class="stat"><b>${n?(tot/n).toFixed(1).replace('.',','):'—'}</b><span>média por região</span></div></div></div></div>${fonte('local_inv','pcdt_loc')}</section>
+ <section class="card"><h3>Escalas desta avaliação</h3><div class="grid g2">${inp(p,`inv.${S.av}.evn`,'Intensidade da dor (0 sem dor, 10 pior dor)',{type:'number',max:10,n:true,rc:true})}${sel(p,`inv.${S.av}.desc`,'Descritor verbal',[['','—']].concat(DESCRITORES.map((d,i)=>[String(i),d])),true)}</div>${fonte('pcdt_int')}
+  <details style="margin-top:12px"><summary>Questionário Roland-Morris (incapacidade por dor lombar)</summary><p class="small muted" style="margin:6px 0">Marque só as frases que descrevem a situação do paciente hoje.</p>${rq}</details>
+  <div class="sug" style="margin-top:10px"><b>Roland-Morris: ${rmdqOk(A)?rmdqN(A):'—'} de 24.</b> ${rmdqOk(A)?'':'Marque ao menos uma frase, ou confirme que nenhuma se aplica:'} ${rmdqOk(A)?'':chk(p,`inv.${S.av}.rmdqf`,'Aplicado, nenhuma frase se aplica',true)}</div>${fonte('pcdt_func')}</section>
+ ${both?`<section class="card"><h3>Av1 × Av2 por região</h3>${pairChart(regRows(p.inv.av1.r,p.inv.av2.r),5)}<h3 style="margin-top:16px">Distribuição das notas</h3><div class="dist"><span></span><span class="lbl">Av1 (nº de regiões)</span><span class="lbl">Av2 (nº de regiões)</span>${dist.map(d=>`<b>${d[0]}</b><div class="row" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="width:${d[1]/mx*100}%;background:var(--i4);${d[1]?'min-width:3px':''}"></div><span>${d[1]}</span></div><div class="row" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="width:${d[2]/mx*100}%;background:var(--accent);${d[2]?'min-width:3px':''}"></div><span>${d[2]}</span></div>`).join('')}</div></section>`:''}
+ <section class="card"><h3>Resposta ao tratamento</h3><div id="respbox">${melhoraBox(p)}</div>${fonte('pcdt_resp')}</section></div>`;
+}
+
+function cifRow(p,i){
+ const opts=isE(i.c)?Q_E:Q_BSD;
+ const d=qDelta(i.c,p.cif.T0.q[i.c],p.cif.T1.q[i.c]);
+ const dl=d==null?'':d===1?'<span class="dl up">melhorou</span>':d===-1?'<span class="dl down">piorou</span>':'<span class="dl eq">igual</span>';
+ const s=k=>`<select data-f="cif.${k}.q.${i.c}" data-r aria-label="${esc(i.t)} ${k}">${opts.map(o=>`<option value="${esc(o[0])}" ${(p.cif[k].q[i.c]||'')===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+ const codes=[qCode(i.c,p.cif.T0.q[i.c]),qCode(i.c,p.cif.T1.q[i.c])].filter(Boolean).join(' → ');
+ return `<div class="cifrow"><div class="nm"><b>${esc(i.c)}</b>${esc(i.t)}${i.extra?` <button class="btn sm" data-act="rmextra" data-c="${esc(i.c)}" aria-label="Remover ${esc(i.c)}">remover</button>`:''}</div>${s('T0')}${s('T1')}<div class="dl">${dl}<div class="mono muted" style="font-weight:400">${esc(codes)}</div></div></div>`;
+}
+function tabCif(p){
+ const items=cifItens(p),cr=cifResumo(p);
+ const groups=['b','s','d','e'].map(g=>{const L=items.filter(i=>i.g===g);return L.length?`<div style="margin-top:14px"><span class="lbl">${CIF_G[g]}</span>${L.map(i=>cifRow(p,i)).join('')}</div>`:''}).join('');
+ return `<div class="stack"><section class="card"><h2>Ficha CIF resumida</h2>
+ <p class="small muted">T0 na entrada e T1 na reavaliação. Qualificador de 0 a 4 (maior é pior). Nos fatores ambientais, ponto é barreira e sinal de mais é facilitador.</p>
+ <div class="grid g2" style="margin-top:12px">${inp(p,'cif.T0.data','Data T0 (inicial)',{type:'date'})}${inp(p,'cif.T1.data','Data T1 (final)',{type:'date'})}</div>
+ <div class="cifrow cifhead" style="margin-top:10px"><span>Item</span><span>T0</span><span>T1</span><span>Mudança</span></div>${groups}
+ <div class="row" style="margin-top:16px"><label class="fld" style="flex:1;min-width:200px"><span>Adicionar código CIF só para este paciente (opcional)</span><input type="text" id="xcode" list="xlist" placeholder="Ex.: d450 · Andar" autocomplete="off"></label><button class="btn" data-act="addextra" style="align-self:flex-end">Adicionar</button><datalist id="xlist">${CIF_EXTRA.map(x=>`<option value="${x[0]} · ${x[1]}">`).join('')}</datalist></div>${fonte('cif','local_gdor')}</section>
+ ${cr.n?`<div class="sug"><b>Reavaliação:</b> ${cr.m} item(ns) melhoraram, ${cr.pi} pioraram e ${cr.ig} ficaram iguais.</div>`:''}
+ <div class="grid g2"><section class="card">${txa(p,'cif.T0.obs','Observações clínicas (T0)')}</section><section class="card">${txa(p,'cif.T1.obs','Observações clínicas (T1)')}</section></div></div>`;
+}
+
+function resumoPEC(p){
+ const L=[];
+ L.push(`DOR CRÔNICA · ${p.nome||'(sem nome)'}${p.nasc?' · '+idade(p.nasc):''}${p.doc?' · '+p.doc:''}${p.cid?' · CID '+p.cid:''} · ${ubsPorId(p.ubs).nome}`);
+ L.push(`Origem: ${p.origem||'—'} · Tempo de dor: ${{'<3m':'menos de 3 meses','3-12m':'3 a 12 meses','>12m':'mais de 12 meses'}[p.clin.duracao]||'—'} · Intensidade geral: ${p.eva===''?'—':p.eva+'/10'}`);
+ if(p.queixa)L.push('Queixa: '+p.queixa);
+ const mec={nociceptiva:'nociceptiva',neuropatica:'neuropática',nociplastica:'nociplástica',mista:'mista'}[p.clin.mecanismo];
+ const car=CARACT.filter(x=>p.clin.caract[x[0]]).map(x=>x[1]);
+ if(mec||car.length||p.clin.padrao)L.push(`Dor: ${mec||'mecanismo não definido'}${car.length?' · '+car.join(', '):''}${p.clin.padrao?' · padrão '+p.clin.padrao:''}${Object.values(p.clin.dn4.r).some(Boolean)?' · DN4 '+dn4Score(p.clin.dn4)+'/10':''}`);
+ const al=CFG.crit.alertas.filter(a=>p.alertas[a.k]).map(a=>a.t);L.push('Sinais de alerta: '+(al.length?al.join('; '):'nenhum registrado'));
+ const md=MEDS.filter(x=>p.clin.meds[x[0]]).map(x=>x[1]);if(md.length)L.push('Medicamentos para dor: '+md.join(', '));
+ L.push(`Caminho: ${p.caminho||'—'}${p.aval?' (grupo avaliativo: '+p.aval+')':''} · Etapa: ${(ET[p.etapa]||ET.triagem)[1]}`);
+ if(p.grupos.length)L.push('Grupos: '+p.grupos.map(g=>grupoPorId(g.g).nome+' ('+(g.st==='ativo'?'em andamento':g.st)+', desde '+fmtD(g.ini)+')').join('; '));
+ [['av1','Inventário inicial'],['av2','Reavaliação']].forEach(([k,t])=>{const A=p.inv[k];if(invN(A)||A.evn!=='')L.push(`${t} (${fmtD(A.data)}): intensidade ${A.evn===''?'—':A.evn+'/10'}${rmdqOk(A)?'; Roland-Morris '+rmdqN(A)+'/24':''}${invN(A)?'; soma '+invSoma(A)+'; '+Object.keys(A.r).map(Number).sort((a,b)=>A.r[b]-A.r[a]).map(i=>`${REG[i]} ${A.r[i]}`).join(', '):''}`)});
+ ['T0','T1'].forEach(k=>{const T=p.cif[k];if(cifN(T))L.push(`CIF ${k} (${fmtD(T.data)}): `+cifItens(p).filter(i=>T.q[i.c]).map(i=>qCode(i.c,T.q[i.c])).join(' ')+(T.obs?' · '+T.obs:''))});
+ if(encTotal(p))L.push('Encontros feitos: '+encTotal(p));
+ const d=DESFECHOS.find(x=>x[0]===p.desfecho);if(p.desfecho)L.push('Desfecho: '+d[1]);
+ if(p.metas.length)L.push('Metas (PTS): '+p.metas.map(m=>(m.ok?'[feita] ':'')+m.t).join('; '));
+ if(p.plano)L.push('Plano de autocuidado: '+p.plano);
+ if(p.evol.length){const u=p.evol.slice().sort((a,b)=>b.data.localeCompare(a.data))[0];L.push(`Último registro (${fmtD(u.data)}): ${u.texto}`)}
+ return L.join('\n');
+}
+
+function vinculoCard(p,v,i){
+ const G=grupoPorId(v.g),resp=G.profs.map(profNome).filter(Boolean).join(', ');
+ const ses=G.sessoes.length?`<div class="steps" style="margin-top:8px">${G.sessoes.map((n,j)=>`<div class="enc ${v.enc&&v.enc[j]?'done':''}"><span class="lbl">Encontro ${j+1}</span><div class="small" style="margin:2px 0 6px">${esc(n)}</div><input type="date" data-f="grupos.${i}.enc.${j}" value="${esc((v.enc&&v.enc[j])||'')}" aria-label="Data do encontro ${j+1}" data-r></div>`).join('')}</div>`:'';
+ let rev='';
+ if(G.revisaoDias>0&&v.st==='ativo'){const prev=addDias(v.ini,G.revisaoDias);const atras=!v.rev&&diasDesde(prev)>=0;rev=`<div class="sug ${atras?'crit':''}" style="margin-top:10px"><b>Revisão de resposta em ${G.revisaoDias} dias</b> (prevista para ${fmtD(prev)}). ${v.rev?'Feita em '+fmtD(v.rev)+'.':atras?'Está atrasada.':''} Se não houve melhora significativa, considere encerrar o atendimento.<div class="row" style="margin-top:6px">${v.rev?'':`<button class="btn sm" data-act="vrev" data-i="${i}">Registrar revisão feita hoje</button>`}</div>${fonte('pcdt_acu')}</div>`}
+ return `<div class="card" style="background:var(--surface2)"><div class="row" style="justify-content:space-between"><div><h3>${esc(G.nome)}</h3><span class="muted small">${esc(GTIPON[G.tipo]||'')}${resp?' · '+esc(resp):''}${G.horario?' · '+esc(G.horario):''}</span></div><button class="btn sm" data-act="vrm" data-i="${i}">Remover vínculo</button></div>
+  <div class="grid g3" style="margin-top:10px">${inp(p,`grupos.${i}.ini`,'Início',{type:'date'})}${inp(p,`grupos.${i}.fim`,'Fim',{type:'date'})}${sel(p,`grupos.${i}.st`,'Situação',[['ativo','Em andamento'],['concluido','Concluído'],['abandono','Saiu do grupo']],true)}</div>${ses}${rev}</div>`;
+}
+
+function tabSeg(p){
+ const sv=sevSug(p),cr=cifResumo(p),ia=invN(p.inv.av1),ib=invN(p.inv.av2);
+ const disp=CFG.grupos.filter(g=>g.ativo!==false&&g.aberto!==false&&(g.ubs.includes('*')||g.ubs.includes(p.ubs))&&!p.grupos.some(v=>v.g===g.id&&v.st==='ativo'));
+ const R=lista();
+ const occ=g=>{const n=R.filter(r=>r.ubs===p.ubs&&r.grupos_ativos.split('|').includes(g.id)).length;return g.vagas>0?` (${n} de ${g.vagas} vagas na UBS)`:(n?` (${n} ativos na UBS)`:'')};
+ const evo=p.evol.slice().sort((a,b)=>b.data.localeCompare(a.data)).map(e=>`<div class="evo"><span class="small muted">${fmtD(e.data)} · ${esc(e.prof)}</span><div style="white-space:pre-wrap">${esc(e.texto)}</div></div>`).join('');
+ const metas=p.metas.map((m,i)=>`<div class="row" style="flex-wrap:nowrap"><label class="chk" style="flex:1"><input type="checkbox" data-f="metas.${i}.ok" ${m.ok?'checked':''}><span>${esc(m.t)}</span></label><button class="btn sm" data-act="rmmeta" data-i="${i}" aria-label="Remover meta">remover</button></div>`).join('');
+ const baseR=p.inv.av2.data||p.inv.av1.data,prox=baseR?addDias(baseR,90):'';
+ return `<div class="stack">
+ <section class="card"><h3>Grupos e serviços</h3>
+  ${p.grupos.length?`<div class="stack">${p.grupos.map((v,i)=>vinculoCard(p,v,i)).join('')}</div>`:'<p class="small muted">Nenhum vínculo ainda.</p>'}
+  <div class="row" style="margin-top:12px;align-items:flex-end"><label class="fld" style="flex:1;min-width:220px"><span>Vincular a um grupo da UBS ${esc(ubsPorId(p.ubs).nome)}</span><select id="addGrupo"><option value="">Escolha…</option>${disp.map(g=>`<option value="${esc(g.id)}">${esc(g.nome)}${esc(occ(g))}</option>`).join('')}</select></label><button class="btn" data-act="addgrupo">Vincular</button></div>
+  ${disp.length?'':'<p class="small muted" style="margin-top:8px">Não há grupo ativo disponível para esta UBS. Peça ao gestor para cadastrar na aba Administração.</p>'}${fonte('pcdt_pics','pcdt_edu','pcdt_ativ','local_gdor')}</section>
+ <section class="card"><h3>Percurso</h3>${sv?`<p class="small"><b>Sugestão local:</b> ${esc(sv.t)} <span class="muted">Critério: intensidade 4 ou mais, ou média das regiões acima de 2, indica moderado. Ajuste ao protocolo da equipe.</span></p>`:'<p class="small muted">Preencha a intensidade ou o inventário para ver uma sugestão.</p>'}
+  <div class="grid g2" style="margin-top:10px">${sel(p,'percurso','Percurso',[['','—'],['A','A · leve'],['B','B · moderado']],true)}${sel(p,'etapa','Etapa atual',ETAPAS.map(e=>[e[0],e[1]]),true)}</div>${fonte('local_crit','local_gdor')}</section>
+ <section class="card"><h3>Reavaliação e desfecho</h3>
+  <p class="small muted">Faça o CIF T1 (aba Ficha CIF) e o inventário Av2 (aba Inventário e escalas). ${prox?'Próxima reavaliação sugerida: <b>'+fmtD(prox)+'</b>, 90 dias depois da última avaliação.':''}</p>
+  <div style="margin-top:10px">${melhoraBox(p)}</div>
+  ${cr.n?`<p class="small" style="margin-top:8px"><b>CIF:</b> ${cr.m} de ${cr.n} itens melhoraram.</p>`:''}
+  <div class="grid g2" style="margin-top:10px">${sel(p,'desfecho','Desfecho',DESFECHOS,true)}<div style="align-self:end">${DESF_ETAPA[p.desfecho]?`<button class="btn" data-act="applydes">Mudar etapa para: ${esc(ET[DESF_ETAPA[p.desfecho]][1])}</button>`:''}</div></div>
+  ${p.desfecho==='piora'?'<div class="sug crit" style="margin-top:10px">Encaminhar para avaliação médica na eSF e, se preciso, nova regulação.</div>':''}
+  <div style="margin-top:12px">${txa(p,'plano','Plano de autocuidado (para o paciente levar)','Ex.: alongamento diário, caminhada 3 vezes por semana, quando procurar a UBS')}</div>
+  <div style="margin-top:6px">${chk(p,'devolutiva','Devolutiva enviada à eSF pelo PEC')}</div>${fonte('pcdt_resp','pcdt_mon','local_funil')}</section>
+ <div class="grid g2">
+  <section class="card"><h3>Metas do PTS</h3>${metas||'<p class="small muted">Nenhuma meta ainda.</p>'}<div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" id="meta" placeholder="Meta combinada com o paciente" style="flex:1" autocomplete="off"><button class="btn" data-act="addmeta">Adicionar</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn sm" data-act="metaatv">+ 150 minutos de atividade física moderada por semana</button></div>${fonte('pcdt_multi','pcdt_ativ','marco')}</section>
+  <section class="card"><h3>Registro de evolução</h3><label class="fld"><span>Novo registro (como ${esc(ME.nome||'profissional')})</span><textarea id="evtxt" placeholder="O que foi feito e combinado hoje"></textarea></label><div class="row" style="margin-top:8px"><button class="btn pri" data-act="addevol">Registrar</button></div>${evo}</section></div>
+ <section class="card"><h3>Resumo para o PEC</h3><p class="small muted">Texto pronto para colar no prontuário eletrônico.</p><div class="row" style="margin-top:8px"><button class="btn pri" data-act="resumo">Copiar resumo</button></div>${S.resumo?`<textarea id="resumotxt" readonly style="margin-top:10px;min-height:170px;font-size:.85rem">${esc(S.resumo)}</textarea>`:''}</section></div>`;
+}
+
+
+/* ---------- render e eventos ---------- */
+const app=$('#dorApp');
+const cur=()=>S.pid?PC[S.pid]:null;
+function render(){
+ const y=window.scrollY,ae=document.activeElement;
+ const fa=ae&&ae.dataset?(ae.dataset.f?'[data-f="'+ae.dataset.f+'"]':ae.dataset.e?'[data-e="'+ae.dataset.e+'"]':ae.dataset.c?'[data-c="'+ae.dataset.c+'"]':ae.id?'#'+ae.id:''):'';
+ const pos=ae&&ae.selectionStart!=null&&ae.type!=='date'&&ae.type!=='number'?[ae.selectionStart,ae.selectionEnd]:null;
+ app.innerHTML=shell();
+ window.scrollTo(0,y);
+ if(fa){const el=app.querySelector(fa);if(el&&el.focus){try{el.focus({preventScroll:true});if(pos&&el.setSelectionRange)el.setSelectionRange(pos[0],pos[1])}catch(e){}}}
+}
+const etapaDoCaminho={1:'percurso_a',2:'grupo_avaliativo',3:'matriciamento'};
+async function reiniciar(){
+ const i=await srv('iniciar');
+ ME=i.me;CFG={ubs:i.cfg.ubs||[],profs:i.cfg.profs||[],grupos:i.cfg.grupos||[],crit:Object.assign(JSON.parse(JSON.stringify(DEF_CFG.crit)),i.cfg.crit||{})};
+ const ac=ubsAcesso();if(S.ubs!=='*'&&!ac.some(u=>u.id===S.ubs))S.ubs=ac.length>1?'*':(ac[0]?ac[0].id:'*');
+}
+async function atualizar(){
+ if(!SYNC)return;
+ setSync('Atualizando…');
+ try{await push();await reiniciar();await recarregar();setSync('Atualizado da planilha às '+hhmm()+'.')}catch(e){setSync('Erro ao atualizar: '+erroTxt(e))}
+ render();
+}
+function novoCad(t){
+ const ub=(S.ubs&&S.ubs!=='*')?[S.ubs]:(ME.ubs.includes('*')?[]:ME.ubs.slice(0,1));
+ if(t==='ubs')return {id:'ubs_'+uid(),nome:'',cnes:'',distrito:'',ativa:true};
+ if(t==='profs')return {id:uid(),nome:'',email:'',cat:CAT[0][0],papel:'prof',ubs:ub,registro:'',ativo:true};
+ return {id:'g_'+uid(),nome:'',tipo:GTIPOS[0][0],desc:'',ubs:ub,profs:[],apoio:[],dias:[],inicio:'',fim:'',sala:'',freq:'toda',freqRef:'',semanas:[],modoSem:'apenas',horario:'',vagas:0,sessoes:[],sessoesTxt:'',revisaoDias:0,aberto:true,ativo:true};
+}
+function textoHorario(o){
+ const ab={'Segunda-feira':'seg','Terça-feira':'ter','Quarta-feira':'qua','Quinta-feira':'qui','Sexta-feira':'sex'};
+ const rot={'1':'1ª','2':'2ª','3':'3ª','4':'4ª','ultima':'última'};
+ const dias=(o.dias||[]).map(x=>ab[x]||x).join(', ');
+ const hora=o.inicio?(o.inicio+(o.fim?' às '+o.fim:'')):'';
+ let f='';
+ if(o.freq==='quinzenal')f='quinzenal';
+ if(o.freq==='semanas'&&(o.semanas||[]).length)f=(o.modoSem==='exceto'?'toda semana, exceto a ':'só na ')+o.semanas.map(x=>rot[x]).join(' e ')+' semana';
+ return [dias,hora,f,o.sala].filter(Boolean).join(' · ');
+}
+async function salvaEd(){
+ const e=S.ed,o=JSON.parse(JSON.stringify(e.obj)),t=e.tipo;
+ o.nome=(o.nome||'').trim();
+ if(!o.nome){e.erro='Informe o nome.';return false}
+ if(t==='profs'){
+  o.email=(o.email||'').trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)){e.erro='Informe o e-mail da conta Google.';return false}
+  if(CFG.profs.some(x=>x.id!==o.id&&(x.email||'').toLowerCase()===o.email)){e.erro='Já existe um profissional com este e-mail.';return false}
+  if(o.papel==='admin_rede')o.ubs=['*'];
+  else if(!o.ubs.length){e.erro='Escolha ao menos uma UBS onde a pessoa atua.';return false}
+ }
+ if(t==='grupos'){
+  if(!o.ubs.length){e.erro='Escolha onde o grupo é oferecido.';return false}
+  if(o.inicio&&o.fim&&o.fim<=o.inicio){e.erro='O término precisa ser depois do início.';return false}
+  if(o.freq==='quinzenal'&&!o.freqRef){e.erro='Informe uma data de referência para o grupo quinzenal.';return false}
+  if(o.freq==='semanas'&&!(o.semanas||[]).length){e.erro='Marque as semanas do mês.';return false}
+  o.apoio=(o.apoio||[]).filter(id=>(o.profs||[]).indexOf(id)<0);
+  o.horario=textoHorario(o);
+  o.vagas=Math.max(0,Number(o.vagas)||0);o.revisaoDias=Math.max(0,Number(o.revisaoDias)||0);
+  o.sessoes=String(o.sessoesTxt||'').split('\n').map(x=>x.trim()).filter(Boolean);delete o.sessoesTxt;
+  o.profs=(o.profs||[]).filter(id=>CFG.profs.some(p=>p.id===id));
+ }
+ delete o.sessoesTxt;
+ try{await salvaCad(t,o)}catch(x){e.erro=erroTxt(x);return false}
+ return true;
+}
+function importaPacientes(){
+ const ac=ubsAcesso(),def=(S.ubs&&S.ubs!=='*')?S.ubs:(ac[0]?ac[0].id:'');
+ S.imp.pacientes.forEach(n=>{if(!n.ubs||!CFG.ubs.some(u=>u.id===n.ubs)||(!ME.ubs.includes('*')&&!ME.ubs.includes(n.ubs)))n.ubs=def;n._base=PC[n.id]?PC[n.id]._base:0;PC[n.id]=n;markDirty(n.id)});
+ persist();agendaPush();
+}
+function lerImport(txt){
+ try{const d=JSON.parse(txt);const L=Array.isArray(d)?d:d&&d.pacientes;if(!Array.isArray(L))throw 0;S.imp={pacientes:L.map(normaliza)};render()}
+ catch(e){toast('Arquivo não reconhecido. Use o backup JSON exportado por esta ferramenta.')}
+}
+function setaCampo(p,f,v){
+ setPath(p,f,v);
+ if(f==='caminho'&&p.etapa==='triagem')p.etapa=etapaDoCaminho[v]||'triagem';
+ if(f==='aval'&&v==='A'&&p.etapa==='grupo_avaliativo')p.etapa='percurso_a';
+ if(f==='aval'&&v==='B'&&p.etapa==='grupo_avaliativo')p.etapa='aval_individual';
+ if(/^alertas\./.test(f)&&temAlerta(p)&&p.etapa==='triagem')p.etapa='avaliacao_medica';
+ if(/^inv\.av[12]\.rmdq\.\d+$/.test(f)&&v)setPath(p,f.replace(/rmdq\.\d+$/,'rmdqf'),true);
+}
+
+app.addEventListener('input',e=>{
+ const el=e.target,d=el.dataset;
+ if(el.id==='busca'){S.q=el.value;render();return}
+ if(d.e!=null){
+  if(!S.ed)return;
+  setPath(S.ed.obj,d.e,el.type==='checkbox'?el.checked:el.value);
+  if(el.tagName==='SELECT'||el.type==='checkbox')render();
+  return;
+ }
+ if(d.ea!=null){
+  if(!S.ed)return;
+  const a=get(S.ed.obj,d.ea)||[];const v=d.v;
+  let n=a.filter(x=>x!==v);if(el.checked)n.push(v);
+  if(d.ea==='ubs'&&v==='*'&&el.checked)n=['*'];
+  if(d.ea==='ubs'&&v!=='*'&&el.checked)n=n.filter(x=>x!=='*');
+  setPath(S.ed.obj,d.ea,n);render();return;
+ }
+ if(d.c!=null){
+  if(!ehAdminRede())return;
+  if(d.c==='origens'){CFG.crit.origens=el.value.split('\n').map(x=>x.trim()).filter(Boolean);return}
+  const [lista,i,campo]=d.c.split('.');const it=CFG.crit[lista]&&CFG.crit[lista][Number(i)];if(!it)return;
+  it[campo]=el.type==='checkbox'?el.checked:el.value;return;
+ }
+ if(d.f==null)return;
+ const p=cur();if(!p||!podeEditar())return;
+ let v;
+ if(el.type==='checkbox')v=el.checked;
+ else if(el.type==='radio'){if(!el.checked)return;v=el.value}
+ else v=el.value;
+ if(d.n!=null&&v!==''){const n=Number(v);v=isNaN(n)?'':Math.max(0,Math.min(10,n))}
+ setaCampo(p,d.f,v);
+ touch(p);
+ if(d.r!=null)render();
+});
+
+app.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='ubsSel'){trocaUbs(el.value);return}
+ if(el.id==='fEtapa'){S.fe=el.value;render();return}
+ if(el.id==='meus'){S.meus=el.checked;render();return}
+ if(el.id==='regSel'){S.sel=el.value===''?null:Number(el.value);render();return}
+ if(el.dataset.rc!=null){const p=cur();const ps=$('#pstats'),rb=$('#respbox');if(p&&ps){const t=document.createElement('div');t.innerHTML=viewPaciente(p);const n=t.querySelector('#pstats');if(n)ps.innerHTML=n.innerHTML}if(p&&rb)rb.innerHTML=melhoraBox(p);return}
+ if(el.id==='impfile'){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>lerImport(String(r.result));r.readAsText(f)}
+});
+app.addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('g.reg,tr.click')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+});
+
+app.addEventListener('click',async e=>{
+ const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT'||el.tagName==='INPUT')return;
+ const a=el.dataset.act,p=cur(),d=el.dataset;
+ const rp=()=>{touch(p);render()};
+ switch(a){
+  case 'reload':location.reload();break;
+  case 'nav':S.pid=null;S.view=d.v;S.conf='';S.ed=null;S.admMsg='';try{history.replaceState(null,'','#'+S.view)}catch(x){}render();window.scrollTo(0,0);break;
+  case 'pull':atualizar();break;
+  case 'open':await abrirP(d.id);window.scrollTo(0,0);break;
+  case 'back':S.pid=null;S.view='pacientes';S.conf='';render();window.scrollTo(0,0);break;
+  case 'novo':{
+   const ac=ubsAcesso();const ub=(S.ubs&&S.ubs!=='*')?S.ubs:(ac[0]?ac[0].id:'');
+   if(!ub){toast('Cadastre uma UBS na aba Administração antes de incluir pacientes.');break}
+   if(!podeEditar()){toast('Seu perfil é somente consulta.');break}
+   const n=novoPac(ub);n._base=0;PC[n.id]=n;touch(n);S.pid=n.id;S.tab='triagem';S.sel=null;S.resumo='';render();window.scrollTo(0,0);
+   setTimeout(()=>{const i=app.querySelector('[data-f="nome"]');if(i)i.focus()},50);break}
+  case 'tab':S.tab=d.v;S.resumo='';render();break;
+  case 'av':S.av=d.v;S.sel=null;render();break;
+  case 'reg':S.sel=Number(d.i);render();break;
+  case 'setv':{if(!p||S.sel==null)break;const v=Number(d.v),r=p.inv[S.av].r;if(v===0)delete r[S.sel];else r[S.sel]=v;if(!p.inv[S.av].data&&v)p.inv[S.av].data=hoje();rp();break}
+  case 'copyav1':Object.assign(p.inv.av2.r,p.inv.av1.r);if(!p.inv.av2.data)p.inv.av2.data=hoje();rp();break;
+  case 'applysug':{const s=sugestao(p);if(s.c==='med')p.etapa='avaliacao_medica';else{p.caminho=s.c;p.etapa=etapaDoCaminho[s.c]}rp();break}
+  case 'addextra':{
+   const t=$('#xcode').value.trim();const m=t.match(/^([bsde]\d{1,5})\s*(?:[·\-:]\s*(.*))?$/i);
+   if(!m){toast('Digite um código CIF, como d450 · Andar.');break}
+   const c=m[1].toLowerCase();const ref=CIF_EXTRA.find(x=>x[0]===c);
+   if(cifItens(p).some(i=>i.c===c)){toast('Este item já está na ficha.');break}
+   p.cif.extras.push({c,t:(m[2]||'').trim()||(ref?ref[1]:c)});rp();break}
+  case 'rmextra':p.cif.extras=p.cif.extras.filter(x=>x.c!==d.c);delete p.cif.T0.q[d.c];delete p.cif.T1.q[d.c];rp();break;
+  case 'addgrupo':{
+   const id=$('#addGrupo').value;if(!id){toast('Escolha um grupo.');break}
+   p.grupos.push({g:id,ini:hoje(),fim:'',st:'ativo',rev:'',enc:{}});
+   const G=grupoPorId(id);if(p.etapa==='triagem'||p.etapa==='grupo_avaliativo'){if(G.tipo==='avaliativo')p.etapa='grupo_avaliativo'}
+   rp();break}
+  case 'vrm':p.grupos.splice(Number(d.i),1);rp();break;
+  case 'vrev':p.grupos[Number(d.i)].rev=hoje();rp();break;
+  case 'addmeta':{const t=$('#meta').value.trim();if(!t)break;p.metas.push({t,ok:false});rp();break}
+  case 'metaatv':p.metas.push({t:'Fazer 150 minutos de atividade física moderada por semana',ok:false});rp();break;
+  case 'rmmeta':p.metas.splice(Number(d.i),1);rp();break;
+  case 'addevol':{const t=$('#evtxt').value.trim();if(!t){toast('Escreva o registro antes de salvar.');break}p.evol.push({data:hoje(),prof:(CATN[ME.cat]||ME.nome||'Profissional')+(ME.nome?' · '+ME.nome:''),texto:t});rp();break}
+  case 'applydes':p.etapa=DESF_ETAPA[p.desfecho];rp();break;
+  case 'resumo':S.resumo=resumoPEC(p);render();copiar(S.resumo,'#resumotxt');break;
+  case 'askdel':S.conf='del';render();break;
+  case 'noconf':S.conf='';render();break;
+  case 'del':{const id=S.pid;markDel(id);delete PC[id];IDX=IDX.filter(x=>x.id!==id);delete S.conflito[id];S.pid=null;S.view='pacientes';S.conf='';persist();agendaPush();render();break}
+  case 'confserver':await resolverConflito(d.id,'servidor');break;
+  case 'confmeu':await resolverConflito(d.id,'meu');break;
+  /* administração */
+  case 'admtab':S.adm=d.v;S.ed=null;S.admMsg='';render();break;
+  case 'ednew':S.ed={tipo:d.t,obj:novoCad(d.t),novo:true,erro:''};render();window.scrollTo(0,0);break;
+  case 'edme':S.ed={tipo:'profs',obj:Object.assign(novoCad('profs'),{email:ME.email||'',papel:'admin_rede',cat:'gestor',ubs:['*'],nome:ME.nome&&ME.nome!=='Uso local'?ME.nome:''}),novo:true,erro:''};S.adm='profs';render();window.scrollTo(0,0);break;
+  case 'edit':{const o=CFG[d.t].find(x=>x.id===d.id);if(!o)break;const c=JSON.parse(JSON.stringify(o));if(d.t==='grupos'){c.sessoesTxt=(c.sessoes||[]).join('\n');if(c.aberto===undefined)c.aberto=true;c.dias=c.dias||[];c.apoio=c.apoio||[];c.semanas=c.semanas||[];c.freq=c.freq||'toda'}S.ed={tipo:d.t,obj:c,novo:false,erro:''};render();window.scrollTo(0,0);break}
+  case 'edcancel':S.ed=null;render();break;
+  case 'edsave':{
+   const eraEu=S.ed.tipo==='profs'&&(S.ed.obj.email||'').trim().toLowerCase()===(ME.email||'').toLowerCase();
+   const ok=await salvaEd();
+   if(!ok){render();break}
+   S.admMsg='Cadastro salvo.';S.ed=null;
+   if(SYNC&&(ME.bootstrap||eraEu)){try{await reiniciar()}catch(x){}}
+   render();break}
+  case 'critadd':{const k=d.k;CFG.crit[k].push({k:'c'+uid().slice(-5),t:'Novo item',ativo:true,fonte:'local_crit'});render();break}
+  case 'cifadd':{
+   const c=$('#novoCifC').value.trim().toLowerCase(),t=$('#novoCifT').value.trim();
+   if(!/^[bsde]\d{1,5}$/.test(c)||!t){toast('Informe o código (ex.: d450) e o título.');break}
+   if(CFG.crit.cif.some(x=>x.c===c)){toast('Este código já existe.');break}
+   CFG.crit.cif.push({c,t,g:c[0],ativo:true});render();break}
+  case 'critsave':try{await salvaCrit();S.admMsg='Critérios salvos.'}catch(x){S.admMsg='Erro ao salvar: '+erroTxt(x)}render();break;
+  case 'wizard':{
+   S.admMsg='Instalando…';render();
+   try{
+    for(const u of DEF_CFG.ubs)await salvaCad('ubs',JSON.parse(JSON.stringify(u)));
+    for(const g of DEF_CFG.grupos)await salvaCad('grupos',JSON.parse(JSON.stringify(g)));
+    CFG.crit=JSON.parse(JSON.stringify(DEF_CFG.crit));await salvaCrit();
+    if(!S.ubs||S.ubs==='*'){const ac=ubsAcesso();if(ac.length===1)S.ubs=ac[0].id}
+    S.admMsg='Configuração inicial instalada. Agora cadastre os profissionais.';S.adm='profs';
+   }catch(x){S.admMsg='Erro: '+erroTxt(x)}
+   render();break}
+  /* dados */
+  case 'expcsv':baixar('pacientes-dor-'+hoje()+'.csv',csv(),false);break;
+  case 'expjson':{
+   let dados;
+   if(SYNC){try{toast('Preparando backup…');dados=await srv('backup')}catch(x){toast('Erro: '+erroTxt(x));break}}
+   else dados=JSON.stringify({v:2,cfg:CFG,pacientes:Object.values(PC)},null,1);
+   baixar('backup-dor-'+hoje()+'.json',dados,true);break}
+  case 'copyfb':copiar(S.fb.dados,'#fbtxt');break;
+  case 'closefb':S.fb=null;render();break;
+  case 'imptxt':{const t=$('#imptxt').value.trim();if(t)lerImport(t);else toast('Cole o conteúdo do backup primeiro.');break}
+  case 'impmerge':{const n=S.imp.pacientes.length;importaPacientes();S.imp=null;toast(n+' paciente(s) importado(s).');render();break}
+  case 'impcancel':S.imp=null;render();break;
+  case 'rmex':Object.values(PC).filter(x=>x.ex).forEach(x=>delete PC[x.id]);persist();render();break;
+  case 'askclear':S.conf='tudo';render();break;
+  case 'clearall':Object.keys(PC).forEach(k=>delete PC[k]);S.conf='';S.pid=null;persist();render();break;
+ }
+});
+
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&S.boot==='ok'&&(h!=='admin'||ehAdmin())){S.view=h;S.pid=null;render()}});
+if(SYNC)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.boot==='ok'&&!pushing&&!DB.dirty.length&&!S.ed)atualizar()});
+window.addEventListener('beforeunload',e=>{if(SYNC&&(DB.dirty.length||DB.del.length)){e.preventDefault();e.returnValue=''}});
+let _dorInit=false;
+window.DOR_BOOT=function(){if(_dorInit)return;_dorInit=true;boot();};
+window.DOR_RESET=function(){_dorInit=false;S.boot='';S.pid=null;IDX=[];};
+
+})();
+</script>
+
+<style>
+.ch-wrap{max-width:680px;margin:14px auto 96px;background:#fff;padding:14px;border-radius:12px;border:1px solid #d2dcde;color:#12262b;font-family:'IBM Plex Sans',system-ui,sans-serif}
+.ch-wrap input,.ch-wrap select,.ch-wrap button{font-size:15px;padding:8px;border-radius:6px}
+.ch-abas{display:flex;gap:6px;margin-bottom:8px}
+.ch-aba{flex:1;margin:0;background:#e2e8f0;color:#12262b;border:0;font-weight:600;cursor:pointer}
+.ch-aba.on{background:#0c6a72;color:#fff}
+.ch-msg{position:sticky;top:56px;background:#fff;z-index:5;font-weight:700;font-size:13px}
+.ch-q{width:100%;font-size:16px!important;padding:10px!important;border:2px solid #0c6a72!important}
+.ch-lista{overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;margin-top:6px;-webkit-overflow-scrolling:touch}
+#chRes{max-height:56vh}#chResc{max-height:42vh}
+.ch-item{display:flex;gap:10px;padding:10px 8px;border-bottom:1px solid #eef2f4;align-items:center}
+.ch-marca{cursor:pointer;user-select:none}
+.ch-chk{width:26px;height:26px;border:2px solid #94a3b8;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;flex-shrink:0}
+.ch-dados{flex:1;min-width:0}
+.ch-dados small{color:#53686e;display:block;font-size:12px}
+.ch-ja{background:#dcf1e3}.ch-ja .ch-chk{background:#25744a;border-color:#25744a}
+.ch-btn{cursor:pointer;border:0;border-radius:7px;padding:9px 12px;margin:4px 4px 4px 0;background:#0c6a72;color:#fff;font-weight:600}
+.ch-btn:disabled{opacity:.5;cursor:default}
+.ch-btn.sec{background:#53686e}.ch-btn.ok{background:#25744a}.ch-btn.x{background:#b3261e;padding:4px 10px;margin:0}.ch-btn.ed{background:#f1c232;color:#000;padding:6px 10px;margin:0}
+.ch-pres{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #eef2f4}
+.ch-flu{position:fixed;left:0;right:0;bottom:0;max-width:680px;margin:0 auto;z-index:25;background:#fff;border-top:1px solid #cbd5e1;box-shadow:0 -2px 8px rgba(0,0,0,.12);padding:8px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ch-flu button{flex:1 1 auto;margin:0}
+.ch-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;align-items:center;justify-content:center;padding:12px}
+.ch-modal .cx{background:#fff;border-radius:12px;padding:16px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;color:#12262b}
+.ch-modal input,.ch-modal select{width:100%;margin:4px 0;border:1px solid #cbd5e1;padding:9px;border-radius:6px}
+.ch-rcard{border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;margin-top:8px}
+.ch-rl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed #e2e8f0}
+.ch-rl:last-child{border:0}
+.ch-rl small{color:#53686e;display:inline-block;min-width:38px;font-weight:700}
+.ch-cp{background:#e2e8f0;color:#12262b;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font-weight:700;flex-shrink:0}
+.ch-cp.feito{background:#25744a;color:#fff}
+</style>
+
+<script>
+(function () {
+  let mounted = false, booted = false;
+  let P = [], LISTAS = [], presIds = new Set(), horas = {}, pendentes = 0, seqCarga = 0, carregando = false, relLista = [];
+  const $ = id => document.getElementById(id);
+  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const dig = s => String(s || '').replace(/\D/g, '');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const brIso = b => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(b || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
+  const agora = () => { const d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+  const msg = (t, erro) => {
+    const m = $('chMsg'); if (!m) return;
+    m.style.color = erro ? '#b3261e' : '#25744a';
+    m.style.padding = t ? '6px 0' : '0';
+    m.textContent = t;
+    if (!erro) setTimeout(() => { if (m.textContent === t) { m.textContent = ''; m.style.padding = '0'; } }, 4500);
+  };
+  const gruposDe = p => String(p.grupo || '').split(';').map(s => s.trim()).filter(Boolean);
+  const noGrupo = p => {
+    const sel = $('chSelLista').value;
+    return !sel || (sel === '__sem' ? !gruposDe(p).length : gruposDe(p).some(g => norm(g) === norm(sel)));
+  };
+
+  function montarUI() {
+    if (mounted) return;
+    mounted = true;
+    $('modChamada').innerHTML = `
+      <div class="ch-wrap">
+        <div class="ch-abas">
+          <button type="button" id="chTPres" class="ch-aba on">Chamada &amp; PEC</button>
+          <button type="button" id="chTCfg" class="ch-aba">Cadastros &amp; Listas</button>
+        </div>
+        <div id="chMsg" class="ch-msg"></div>
+
+        <div id="chVPres">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <label style="flex:1;min-width:140px;font-size:13px;color:#53686e;font-weight:600">Data
+              <input type="date" id="chData" style="width:100%;border:1px solid #cbd5e1;margin-top:2px">
+            </label>
+            <label style="flex:2;min-width:190px;font-size:13px;color:#53686e;font-weight:600">Grupo / Lista
+              <select id="chSelLista" style="width:100%;border:1px solid #cbd5e1;margin-top:2px"></select>
+            </label>
+          </div>
+          <input id="chQ" class="ch-q" placeholder="Buscar: nome, CPF, SUS, nascimento…" autocomplete="off">
+          <div id="chInfo" style="color:#53686e;font-size:13px;margin:5px 0"></div>
+          <div style="display:flex;flex-wrap:wrap;margin-top:4px">
+            <button type="button" id="chBtnTodos" class="ch-btn ok">Marcar lista</button>
+            <button type="button" id="chBtnDesmTodos" class="ch-btn x" style="padding:9px 12px;margin:4px 4px 4px 0">Desmarcar data</button>
+            <button type="button" id="chBtnNovo" class="ch-btn sec">+ Novo paciente</button>
+          </div>
+          <div id="chRes" class="ch-lista"></div>
+          <h4 style="margin:14px 0 4px">Presentes na data (<span id="chN">0</span>)</h4>
+          <div id="chPres"></div>
+          <div class="ch-flu">
+            <label style="font-size:13px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="chCpf" checked> CPF</label>
+            <button type="button" id="chBtnRel" class="ch-btn">📋 Copiar pro PEC</button>
+            <button type="button" id="chBtnPdf" class="ch-btn sec">📄 PDF</button>
+          </div>
+        </div>
+
+        <div id="chVCfg" style="display:none">
+          <h4 id="chCadTit" style="margin:6px 0">Novo paciente</h4>
+          <input type="hidden" id="chNId">
+          <input id="chNNome" placeholder="Nome completo" style="width:100%;border:1px solid #cbd5e1;margin:3px 0">
+          <input id="chNCpf" placeholder="CPF" style="width:100%;border:1px solid #cbd5e1;margin:3px 0">
+          <input id="chNSus" placeholder="SUS (CNS)" style="width:100%;border:1px solid #cbd5e1;margin:3px 0">
+          <label style="display:block;font-size:13px;color:#53686e;margin:3px 0">Nascimento <input type="date" id="chNNasc" style="width:100%;border:1px solid #cbd5e1"></label>
+          <input id="chNIdade" type="number" min="0" max="120" placeholder="Idade (se não souber nascimento)" style="width:100%;border:1px solid #cbd5e1;margin:3px 0">
+          <select id="chNSexo" style="width:100%;border:1px solid #cbd5e1;margin:3px 0"><option value="">Sexo</option><option>Feminino</option><option>Masculino</option></select>
+          <div style="margin:6px 0 2px;font-size:13px;color:#53686e">Listas do paciente:</div>
+          <div id="chNGrupoBox" class="ch-lista" style="max-height:130px;padding:4px 8px"></div>
+          <button type="button" id="chBtnSalvar" class="ch-btn">Cadastrar</button>
+          <button type="button" id="chBtnCanc" class="ch-btn sec">Limpar</button>
+
+          <h4 style="margin:14px 0 4px">Criar nova lista/grupo</h4>
+          <input id="chNovaLista" placeholder="Nome da lista (ex.: Eldorado - Caminhada)" style="width:100%;border:1px solid #cbd5e1;margin:3px 0">
+          <select id="chNovaListaUbs" style="width:100%;border:1px solid #cbd5e1;margin:3px 0">
+            <option value="">UBS (opcional)</option>
+            <option value="UBS Eldorado">UBS Eldorado</option>
+            <option value="UBS Jardim Inamar">UBS Jardim Inamar</option>
+            <option value="UBS Vila Paulina">UBS Vila Paulina</option>
+          </select>
+          <button type="button" id="chBtnNovaLista" class="ch-btn">Criar lista</button>
+
+          <h4 style="margin:14px 0 4px">Editar cadastro</h4>
+          <input id="chQc" class="ch-q" placeholder="Buscar paciente para editar…" autocomplete="off">
+          <div id="chInfo2" style="color:#53686e;font-size:13px;margin:4px 0"></div>
+          <div id="chResc" class="ch-lista"></div>
+        </div>
+      </div>
+
+      <div id="chModalRel" class="ch-modal">
+        <div class="cx">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h4 style="margin:0;color:#0c6a72">Dados para lançar no PEC (<span id="chRelN">0</span>)</h4>
+            <button type="button" id="chRelFechar" class="ch-btn x">×</button>
+          </div>
+          <div id="chRelTodos" style="margin:8px 0"></div>
+          <div id="chRelCorpo"></div>
+        </div>
+      </div>
+
+      <div id="chModalRap" class="ch-modal">
+        <div class="cx">
+          <h4 style="margin:0 0 6px;color:#0c6a72">Novo paciente (cadastro rápido)</h4>
+          <div id="chMErro" style="color:#b3261e;font-weight:700;font-size:13px"></div>
+          <input id="chMNome" placeholder="Nome completo" autocomplete="off">
+          <input id="chMCpf" placeholder="CPF" inputmode="numeric" autocomplete="off">
+          <label style="font-size:13px;color:#53686e">Nascimento <input type="date" id="chMNasc"></label>
+          <input id="chMSus" placeholder="SUS (CNS)" inputmode="numeric" autocomplete="off">
+          <select id="chMSexo"><option value="">Sexo</option><option>Feminino</option><option>Masculino</option></select>
+          <button type="button" id="chMSalvar" class="ch-btn ok">Salvar</button>
+          <button type="button" id="chMCanc" class="ch-btn sec">Cancelar</button>
+        </div>
+      </div>
+    `;
+    ligarEventos();
+  }
+
+  function gruposSel() { return Array.from(document.querySelectorAll('#chNGrupoBox input:checked')).map(i => i.value); }
+  function renderGrupoBox(marcados) {
+    const sel = marcados || gruposSel();
+    const set = new Set();
+    P.forEach(p => gruposDe(p).forEach(g => set.add(g)));
+    LISTAS.forEach(g => set.add(g));
+    sel.forEach(g => set.add(g));
+    const nomes = Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    $('chNGrupoBox').innerHTML = nomes.map(g =>
+      '<label style="display:block;padding:5px 2px;font-size:14px"><input type="checkbox" style="width:auto;margin:0 8px 0 0" value="' + esc(g) + '"' +
+      (sel.some(s => norm(s) === norm(g)) ? ' checked' : '') + '>' + esc(g) + '</label>'
+    ).join('') || '<small>Nenhuma lista.</small>';
+  }
+  function montarListas() {
+    const sel = $('chSelLista'), atual = sel.value;
+    const set = new Set();
+    P.forEach(p => gruposDe(p).forEach(g => set.add(g)));
+    LISTAS.forEach(g => set.add(g));
+    const nomes = Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    sel.innerHTML = '<option value="">Todas as listas (' + P.length + ')</option>' +
+      nomes.map(g => '<option value="' + esc(g) + '">' + esc(g) + '</option>').join('') +
+      '<option value="__sem">Sem lista</option>';
+    sel.value = (nomes.includes(atual) || atual === '__sem') ? atual : '';
+    renderGrupoBox();
+  }
+  function filtrarLista(texto, todos) {
+    const base = todos ? P : P.filter(noGrupo);
+    const toks = String(texto || '').split(/\s+/).filter(Boolean);
+    if (!toks.length) return { toks: toks, lista: base };
+    return { toks: toks, lista: base.filter(p => toks.every(t => {
+      const n = norm(t), d = dig(t);
+      return p._t.includes(n) || (d.length >= 3 && p._d.includes(d));
+    })) };
+  }
+  function carregar() {
+    const minha = ++seqCarga;
+    presIds = new Set(); horas = {}; carregando = true; atualizar();
+    google.script.run.withSuccessHandler(d => {
+      if (minha !== seqCarga) return;
+      carregando = false;
+      if (!$('chData').value) $('chData').value = d.iso;
+      P = (d.pacientes || []).map(p => Object.assign(p, {
+        _t: norm([p.nome, p.sexo, p.grupo, p.nasc, p.idade !== '' ? p.idade + ' anos' : ''].join(' ')),
+        _d: [dig(p.cpf), dig(p.sus), dig(p.nasc)].join(' ')
+      }));
+      LISTAS = d.listas || [];
+      montarListas();
+      presIds = new Set((d.presentes || []).map(x => x.id));
+      horas = {};
+      (d.presentes || []).forEach(x => { horas[x.id] = x.hora; });
+      atualizar();
+    }).withFailureHandler(e => {
+      if (minha !== seqCarga) return;
+      carregando = false; atualizar();
+      msg('Erro: ' + (e && e.message || e), true);
+    }).chGetDados(window.EQ_TOK, $('chData').value || null);
+  }
+  function atualizar() {
+    const y = $('chRes').scrollTop;
+    const f = filtrarLista($('chQ').value, false);
+    $('chInfo').textContent = carregando
+      ? 'Carregando…'
+      : (f.toks.length ? f.lista.length + ' encontrado(s) · ' : '') + P.length + ' pacientes · ' + presIds.size + ' presente(s). Toque no nome para marcar.';
+    $('chBtnTodos').disabled = carregando;
+    $('chBtnDesmTodos').disabled = carregando;
+    $('chRes').innerHTML = f.lista.slice(0, 250).map(p => {
+      const ja = presIds.has(p.id);
+      return '<div class="ch-item ch-marca ' + (ja ? 'ch-ja' : '') + '" data-id="' + esc(p.id) + '"><span class="ch-chk">' + (ja ? '✓' : '') + '</span>' +
+        '<div class="ch-dados"><b>' + esc(p.nome) + '</b>' +
+        '<small>' + [p.idade !== '' ? p.idade + ' anos' : '', p.nasc, p.sexo].filter(Boolean).map(esc).join(' · ') + '</small>' +
+        '<small>CPF ' + esc(p.cpf || '—') + ' · SUS ' + esc(p.sus || '—') + '</small></div></div>';
+    }).join('');
+    $('chRes').scrollTop = y;
+    const pres = P.filter(p => presIds.has(p.id) && noGrupo(p));
+    $('chN').textContent = pres.length;
+    $('chPres').innerHTML = pres.map(p =>
+      '<div class="ch-pres"><span>' + esc(p.nome) + ' <small style="color:#53686e">' + esc(horas[p.id] || '') + '</small></span>' +
+      '<button type="button" class="ch-btn x" data-rm="' + esc(p.id) + '">×</button></div>'
+    ).join('');
+    renderCfg();
+  }
+  function renderCfg() {
+    const f = filtrarLista($('chQc').value, true);
+    $('chInfo2').textContent = (f.toks.length ? f.lista.length + ' encontrado(s)' : P.length + ' pacientes cadastrados');
+    $('chResc').innerHTML = f.lista.slice(0, 150).map(p =>
+      '<div class="ch-item"><div class="ch-dados"><b>' + esc(p.nome) + '</b>' +
+      '<small>CPF ' + esc(p.cpf || '—') + ' · SUS ' + esc(p.sus || '—') + '</small></div>' +
+      '<button type="button" class="ch-btn ed" data-ed="' + esc(p.id) + '">✎ Editar</button></div>'
+    ).join('');
+  }
+  function alternar(id) {
+    if (carregando) return msg('Aguarde carregar…');
+    const iso = $('chData').value; if (!iso) return msg('Escolha a data.', true);
+    const lista = $('chSelLista').value;
+    pendentes++;
+    if (presIds.has(id)) {
+      presIds.delete(id); atualizar();
+      google.script.run.withSuccessHandler(() => { pendentes--; msg('Presença removida.'); })
+        .withFailureHandler(e => { pendentes--; presIds.add(id); atualizar(); msg('Erro: ' + e.message, true); })
+        .chDesmarcar(window.EQ_TOK, id, iso);
+    } else {
+      presIds.add(id); horas[id] = agora(); atualizar();
+      google.script.run.withSuccessHandler(() => { pendentes--; msg('Presença salva (Dashboard atualizado) ✓'); })
+        .withFailureHandler(e => { pendentes--; presIds.delete(id); atualizar(); msg('Erro: ' + e.message, true); })
+        .chMarcar(window.EQ_TOK, [id], iso, lista);
+    }
+  }
+  function copiar(txt, btn) {
+    const ok = () => { const t = btn.textContent; btn.textContent = '✓'; btn.classList.add('feito'); setTimeout(() => { btn.textContent = t; btn.classList.remove('feito'); }, 1000); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok).catch(() => prompt('Copie:', txt));
+    else prompt('Copie:', txt);
+  }
+  function limparForm() {
+    ['chNId', 'chNNome', 'chNCpf', 'chNSus', 'chNNasc', 'chNIdade', 'chNSexo'].forEach(i => $(i).value = '');
+    $('chCadTit').textContent = 'Novo paciente'; $('chBtnSalvar').textContent = 'Cadastrar';
+    renderGrupoBox([]);
+  }
+  function ligarEventos() {
+    $('chTPres').onclick = () => { $('chVPres').style.display = ''; $('chVCfg').style.display = 'none'; $('chTPres').classList.add('on'); $('chTCfg').classList.remove('on'); };
+    $('chTCfg').onclick = () => { $('chVPres').style.display = 'none'; $('chVCfg').style.display = ''; $('chTPres').classList.remove('on'); $('chTCfg').classList.add('on'); };
+    $('chQ').addEventListener('input', atualizar);
+    $('chQc').addEventListener('input', renderCfg);
+    $('chSelLista').addEventListener('change', atualizar);
+    $('chData').addEventListener('change', carregar);
+    $('chRes').addEventListener('click', e => { const l = e.target.closest('.ch-item'); if (l) alternar(l.getAttribute('data-id')); });
+    $('chPres').addEventListener('click', e => { const id = e.target.getAttribute('data-rm'); if (id && confirm('Remover esta presença?')) alternar(id); });
+    $('chBtnTodos').onclick = () => {
+      const iso = $('chData').value; if (!iso) return;
+      const ids = filtrarLista($('chQ').value, false).lista.filter(p => !presIds.has(p.id)).map(p => p.id);
+      if (!ids.length) return msg('Todos já estão marcados.');
+      if (!confirm('Marcar ' + ids.length + ' paciente(s) presentes?')) return;
+      const h = agora(); pendentes++; ids.forEach(i => { presIds.add(i); horas[i] = h; }); atualizar();
+      google.script.run.withSuccessHandler(() => { pendentes--; msg(ids.length + ' marcado(s) ✓'); })
+        .withFailureHandler(e => { pendentes--; ids.forEach(i => presIds.delete(i)); atualizar(); msg('Erro: ' + e.message, true); })
+        .chMarcar(window.EQ_TOK, ids, iso, $('chSelLista').value);
+    };
+    $('chBtnDesmTodos').onclick = () => {
+      const iso = $('chData').value; if (!iso || !presIds.size) return;
+      if (!confirm('Desmarcar presentes desta data/lista?')) return;
+      pendentes++;
+      google.script.run.withSuccessHandler(() => { pendentes--; carregar(); msg('Desmarcados.'); })
+        .withFailureHandler(e => { pendentes--; msg('Erro: ' + e.message, true); })
+        .chDesmarcarTodos(window.EQ_TOK, iso, $('chSelLista').value);
+    };
+    $('chBtnRel').onclick = () => {
+      relLista = P.filter(p => presIds.has(p.id) && noGrupo(p));
+      if (!relLista.length) return msg('Nenhum presente marcado nesta data/lista.', true);
+      const comCpf = $('chCpf').checked;
+      $('chRelN').textContent = relLista.length;
+      $('chRelTodos').innerHTML = '<button class="ch-btn sec" data-all="nome">⧉ Nomes</button>' +
+        (comCpf ? '<button class="ch-btn sec" data-all="cpf">⧉ CPFs</button>' : '') +
+        '<button class="ch-btn sec" data-all="sus">⧉ SUS</button>';
+      const ln = (r, v, b) => v ? '<div class="ch-rl"><span><small>' + r + '</small> ' + (b ? '<b>' + esc(v) + '</b>' : esc(v)) + '</span><button class="ch-cp" data-cp="' + esc(v) + '">⧉ Copiar</button></div>' : '';
+      $('chRelCorpo').innerHTML = relLista.map(p => '<div class="ch-rcard">' + ln('Nome', p.nome, true) + (comCpf ? ln('CPF', p.cpf) : '') + ln('SUS', p.sus) + ln('DN', p.nasc) + '</div>').join('');
+      $('chModalRel').style.display = 'flex';
+    };
+    $('chRelFechar').onclick = () => { $('chModalRel').style.display = 'none'; };
+    $('chModalRel').addEventListener('click', e => {
+      if (e.target.id === 'chModalRel') { $('chModalRel').style.display = 'none'; return; }
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-cp')) copiar(b.getAttribute('data-cp'), b);
+      else if (b.hasAttribute('data-all')) copiar(relLista.map(p => p[b.getAttribute('data-all')] || '').join('\n'), b);
+    });
+    $('chBtnPdf').onclick = () => {
+      const iso = $('chData').value;
+      const pres = P.filter(p => presIds.has(p.id) && noGrupo(p));
+      if (!pres.length) return msg('Nenhum presente nesta data.', true);
+      if (!window.jspdf) return msg('Recarregue a página para gerar PDF.', true);
+      const comCpf = $('chCpf').checked, dataBr = iso.split('-').reverse().join('/');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const nl = $('chSelLista').value;
+      doc.setFontSize(14); doc.text('Lista de Presença — ' + dataBr + (nl && nl !== '__sem' ? ' — ' + nl : ''), 14, 15);
+      doc.setFontSize(10); doc.text('Total de presentes: ' + pres.length, 14, 21);
+      const head = ['Nº', 'Nome completo', 'Nascimento'].concat(comCpf ? ['CPF'] : [], ['SUS (CNS)']);
+      const body = pres.map((p, i) => [i + 1, p.nome, p.nasc || '—'].concat(comCpf ? [p.cpf || '—'] : [], [p.sus || '—']));
+      doc.autoTable({ startY: 25, head: [head], body: body, styles: { fontSize: 10, cellPadding: 2 }, headStyles: { fillColor: [12, 106, 114] }, columnStyles: { 0: { cellWidth: 12 } } });
+      doc.save('Lista_Presenca_' + dataBr.replace(/\//g, '-') + '.pdf');
+      msg('PDF baixado ✓');
+    };
+    $('chResc').addEventListener('click', e => {
+      const id = e.target.getAttribute('data-ed'); if (!id) return;
+      const p = P.find(x => x.id === id); if (!p) return;
+      $('chNId').value = p.id; $('chNNome').value = p.nome; $('chNCpf').value = p.cpf; $('chNSus').value = p.sus;
+      $('chNNasc').value = brIso(p.nasc); $('chNIdade').value = p.nasc ? '' : p.idade; $('chNSexo').value = p.sexo;
+      renderGrupoBox(gruposDe(p));
+      $('chCadTit').textContent = 'Editando: ' + p.nome; $('chBtnSalvar').textContent = 'Salvar alterações';
+      $('chCadTit').scrollIntoView({ behavior: 'smooth' });
+    });
+    $('chBtnSalvar').onclick = () => {
+      const p = { id: $('chNId').value, nome: $('chNNome').value, cpf: $('chNCpf').value, sus: $('chNSus').value,
+        nasc: $('chNNasc').value, idadeRef: $('chNIdade').value, sexo: $('chNSexo').value, grupo: gruposSel().join('; ') };
+      google.script.run.withSuccessHandler(nm => { msg((p.id ? 'Atualizado: ' : 'Cadastrado: ') + nm); limparForm(); carregar(); })
+        .withFailureHandler(e => msg('Erro: ' + e.message, true)).chSalvarPaciente(window.EQ_TOK, p);
+    };
+    $('chBtnCanc').onclick = limparForm;
+    $('chBtnNovaLista').onclick = () => {
+      const nm = $('chNovaLista').value.trim(), ubs = $('chNovaListaUbs').value;
+      if (!nm) return msg('Digite o nome da lista.', true);
+      google.script.run.withSuccessHandler(n => { LISTAS.push(n); montarListas(); $('chSelLista').value = n; $('chNovaLista').value = ''; atualizar(); msg('Lista criada: ' + n); })
+        .withFailureHandler(e => msg('Erro: ' + e.message, true)).chCriarLista(window.EQ_TOK, nm, ubs);
+    };
+    $('chBtnNovo').onclick = () => {
+      ['chMNome', 'chMCpf', 'chMSus', 'chMNasc', 'chMSexo'].forEach(i => $(i).value = '');
+      $('chMErro').textContent = ''; $('chModalRap').style.display = 'flex'; $('chMNome').focus();
+    };
+    $('chMCanc').onclick = () => { $('chModalRap').style.display = 'none'; };
+    $('chMSalvar').onclick = () => {
+      const nm = $('chMNome').value.trim(); if (!nm) { $('chMErro').textContent = 'Informe o nome.'; return; }
+      const sel = $('chSelLista').value;
+      const p = { id: '', nome: nm, cpf: $('chMCpf').value, sus: $('chMSus').value, nasc: $('chMNasc').value, idadeRef: '', sexo: $('chMSexo').value, grupo: (sel && sel !== '__sem') ? sel : '' };
+      $('chMSalvar').disabled = true;
+      google.script.run.withSuccessHandler(n => { $('chMSalvar').disabled = false; $('chModalRap').style.display = 'none'; $('chQ').value = n; msg('Cadastrado: ' + n); carregar(); })
+        .withFailureHandler(e => { $('chMSalvar').disabled = false; $('chMErro').textContent = e.message; })
+        .chSalvarPaciente(window.EQ_TOK, p);
+    };
+  }
+
+  window.CH_BOOT = function () {
+    montarUI();
+    if (!booted) { booted = true; carregar(); }
+  };
+  window.CH_RESET = function () { booted = false; P = []; presIds = new Set(); };
+})();
+</script>
+
+
+<script>
+const EQ_INIT = { autoEmail: '', fichaUrl: "https://limiare.github.io/ponto-de-partida/ficha.html" };
+window.EQ_TOK = '';
+window.EQ_ME = null;
+window.EQ_FICHA_URL = (EQ_INIT && EQ_INIT.fichaUrl) || '';
+let eqEtapaEmailOk = false;
+
+window.EQ_ABRIR_FICHA = function () {
+  if (window.EQ_FICHA_URL) {
+    window.open(window.EQ_FICHA_URL, '_blank', 'noopener');
+  } else {
+    alert('O link do gerador de Ficha A4 (Link #2) ainda não foi configurado.\n\nDepois de publicar o app "UBS · Paciente", cole o link dele (+ ?admin=1) na aba "🔐 Conta".');
+    eqAbrirMod('conta');
+  }
+};
+
+function eqSetSessao(tok, me, fichaUrl) {
+  window.EQ_TOK = tok || '';
+  window.EQ_ME = me || null;
+  if (fichaUrl !== undefined) window.EQ_FICHA_URL = (fichaUrl && /^https:\/\/limiare\.github\.io\//.test(fichaUrl)) ? fichaUrl : "https://limiare.github.io/ponto-de-partida/ficha.html";
+  try { if (tok) sessionStorage.setItem('emulti_eq_tok', tok); } catch (e) {}
+  document.getElementById('eqGate').hidden = true;
+  document.getElementById('eqShell').hidden = false;
+  const papelTxt = { admin_rede: 'Admin da Rede', gestor_ubs: 'Gestor UBS', prof: 'Profissional', consulta: 'Consulta' }[me.papel] || me.papel;
+  document.getElementById('eqQuem').textContent = (me.nome || me.email) + ' · ' + papelTxt;
+  document.getElementById('ctInfo').textContent = (me.nome || '') + ' (' + me.email + ') — Papel: ' + papelTxt;
+  document.getElementById('ctAdminBox').hidden = me.papel !== 'admin_rede';
+  document.getElementById('ctFichaUrl').value = window.EQ_FICHA_URL || '';
+  eqAbrirMod('chamada');
+}
+
+function eqAbrirMod(mod) {
+  document.getElementById('modChamada').hidden = mod !== 'chamada';
+  document.getElementById('modDor').hidden = mod !== 'dor';
+  document.getElementById('modConta').hidden = mod !== 'conta';
+  document.getElementById('navChamada').classList.toggle('on', mod === 'chamada');
+  document.getElementById('navDor').classList.toggle('on', mod === 'dor');
+  document.getElementById('navConta').classList.toggle('on', mod === 'conta');
+  if (mod === 'chamada' && window.CH_BOOT) window.CH_BOOT();
+  if (mod === 'dor' && window.DOR_BOOT) window.DOR_BOOT();
+}
+
+function eqEntrar() {
+  const em = document.getElementById('eqEmail').value.trim().toLowerCase();
+  const pw = document.getElementById('eqSenha').value.trim();
+  const err = document.getElementById('eqErr');
+  err.textContent = '';
+  if (!em || !pw) { err.textContent = 'Informe e-mail e senha.'; return; }
+  const btn = document.getElementById('eqBtn');
+  btn.disabled = true; btn.textContent = 'Entrando…';
+  google.script.run.withSuccessHandler(r => {
+    btn.disabled = false; btn.textContent = 'Entrar';
+    if (!r || !r.ok) { err.textContent = (r && r.erro) || 'E-mail ou senha inválidos.'; return; }
+    document.getElementById('eqSenha').value = '';
+    eqSetSessao(r.tok, r.me, r.fichaUrl);
+  }).withFailureHandler(e => {
+    btn.disabled = false; btn.textContent = 'Entrar';
+    err.textContent = 'Não foi possível validar o acesso. Tente novamente.';
+  }).eqLogin(em, pw);
+}
+
+function eqSairApp() {
+  const t = window.EQ_TOK;
+  window.EQ_TOK = ''; window.EQ_ME = null;
+  try {
+    sessionStorage.removeItem('emulti_eq_tok');
+    localStorage.removeItem('dor-aps-diadema-v2');
+    localStorage.removeItem('dor-aps-eldorado-v1');
+  } catch (e) {}
+  if (window.DOR_RESET) window.DOR_RESET();
+  if (window.CH_RESET) window.CH_RESET();
+  google.script.run.eqSair(t);
+  document.getElementById('eqShell').hidden = true;
+  document.getElementById('eqGate').hidden = false;
+  document.getElementById('eqLoadMsg').hidden = true;
+  document.getElementById('eqForm').hidden = false;
+  document.getElementById('eqSenha').value = '';
+}
+
+function ctTrocarSenha() {
+  const a = document.getElementById('ctAtual').value.trim();
+  const n = document.getElementById('ctNova').value.trim();
+  const m = document.getElementById('ctMsgPw'); m.textContent = '';
+  google.script.run.withSuccessHandler(() => {
+    document.getElementById('ctAtual').value = '';
+    document.getElementById('ctNova').value = '';
+    m.style.color = '#25744a'; m.textContent = 'Senha atualizada com sucesso ✓';
+  }).withFailureHandler(e => {
+    m.style.color = '#b3261e'; m.textContent = String(e && e.message || e);
+  }).eqTrocarSenha(window.EQ_TOK, a, n);
+}
+
+function ctSalvarFichaUrl() {
+  const u = document.getElementById('ctFichaUrl').value.trim();
+  const m = document.getElementById('ctMsgUrl'); m.textContent = '';
+  google.script.run.withSuccessHandler(saved => {
+    window.EQ_FICHA_URL = saved;
+    m.style.color = '#25744a'; m.textContent = 'Link da Ficha A4 salvo ✓';
+  }).withFailureHandler(e => {
+    m.style.color = '#b3261e'; m.textContent = String(e && e.message || e);
+  }).eqSalvarLinkFicha(window.EQ_TOK, u);
+}
+
+function ctResetarSenha() {
+  const em = document.getElementById('ctResetEmail').value.trim();
+  const m = document.getElementById('ctMsgReset'); m.textContent = '';
+  if (!em) return;
+  google.script.run.withSuccessHandler(r => {
+    document.getElementById('ctResetEmail').value = '';
+    m.style.color = '#25744a';
+    m.textContent = 'Senha temporária de ' + r.email + ': ' + r.senhaTemp + '  (anote e envie em privado — não será exibida de novo!)';
+  }).withFailureHandler(e => {
+    m.style.color = '#b3261e'; m.textContent = String(e && e.message || e);
+  }).eqResetarSenhaProf(window.EQ_TOK, em);
+}
+
+// Auto-login inicial (sessão existente ou conta Google já reconhecida)
+(function () {
+  let savedTok = '';
+  try { savedTok = sessionStorage.getItem('emulti_eq_tok') || ''; } catch (e) {}
+  google.script.run.withSuccessHandler(r => {
+    if (r && r.ok) {
+      eqSetSessao(r.tok, r.me, r.fichaUrl);
+    } else {
+      document.getElementById('eqLoadMsg').hidden = true;
+      document.getElementById('eqForm').hidden = false;
+      if (EQ_INIT && EQ_INIT.autoEmail) document.getElementById('eqEmail').value = EQ_INIT.autoEmail;
+      document.getElementById('eqEmail').focus();
+    }
+  }).withFailureHandler(() => {
+    document.getElementById('eqLoadMsg').hidden = true;
+    document.getElementById('eqForm').hidden = false;
+  }).eqAutoLogin(savedTok);
+})();
+</script>
+</body></html>
