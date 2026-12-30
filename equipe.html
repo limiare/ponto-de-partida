@@ -79,6 +79,7 @@
 .eq-panel button{padding:9px 14px;border:0;border-radius:7px;background:#0c6a72;color:#fff;font-weight:600;cursor:pointer;margin-top:6px}
 .eq-panel button.dng{background:#b3261e}
 .eq-panel button.sec{background:#e2e8f0;color:#12262b}
+.eq-gate,.eq-box,#modChamada{color-scheme:light}
 </style>
 </head><body style="padding:0;margin:0">
 
@@ -169,40 +170,19 @@
   --f-head:'IBM Plex Sans Condensed','IBM Plex Sans',system-ui,sans-serif;
   --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0e1a1d; --surface:#15262a; --surface2:#122125; --ink:#e5eef0; --muted:#9bb1b7; --line:#2a4047;
-    --accent:#55c7cf; --accent-ink:#06262a; --accent-soft:#15393e;
-    --ok:#62c58a; --ok-soft:#17382a; --warn:#e8b04a; --warn-soft:#3b2f12; --crit:#ff8f86; --crit-soft:#43201d;
-    --body:#213539;
-    --i1:#5a4a1c; --i2:#8d6a1e; --i3:#c9801f; --i4:#f0622e; --i5:#ff3b2f;
-    --t1:#ffffff; --t2:#ffffff; --t3:#0e1a1d; --t4:#0e1a1d; --t5:#0e1a1d;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0e1a1d; --surface:#15262a; --surface2:#122125; --ink:#e5eef0; --muted:#9bb1b7; --line:#2a4047;
-  --accent:#55c7cf; --accent-ink:#06262a; --accent-soft:#15393e;
-  --ok:#62c58a; --ok-soft:#17382a; --warn:#e8b04a; --warn-soft:#3b2f12; --crit:#ff8f86; --crit-soft:#43201d;
-  --body:#213539;
-  --i1:#5a4a1c; --i2:#8d6a1e; --i3:#c9801f; --i4:#f0622e; --i5:#ff3b2f;
-  --t1:#ffffff; --t2:#ffffff; --t3:#0e1a1d; --t4:#0e1a1d; --t5:#0e1a1d;
-  color-scheme:dark;
-}
 *{box-sizing:border-box}
-body{margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0;padding:0}
-.wrap{max-width:1080px;margin:0 auto}
-h1,h2,h3,h4{font-family:var(--f-head);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
-h1{font-size:1.5rem} h2{font-size:1.2rem} h3{font-size:1rem}
-p{margin:0}
-button,input,select,textarea{font:inherit;color:inherit}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0;padding:0;color-scheme:light}
+#dorApp{max-width:1080px;margin:0 auto;color:var(--ink);color-scheme:light}
+#dorApp h1,#dorApp h2,#dorApp h3,#dorApp h4{font-family:var(--f-head);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+#dorApp h1{font-size:1.5rem} #dorApp h2{font-size:1.2rem} #dorApp h3{font-size:1rem}
+#dorApp p{margin:0}
+#dorApp button,#dorApp input,#dorApp select,#dorApp textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.mono{font-family:var(--f-mono);font-size:.85em}
-.muted{color:var(--muted)}
-.small{font-size:.85rem}
-.lbl{font-family:var(--f-head);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+#dorApp .mono{font-family:var(--f-mono);font-size:.85em}
+#dorApp .muted{color:var(--muted)}
+#dorApp .small{font-size:.85rem}
+#dorApp .lbl{font-family:var(--f-head);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 
 /* header */
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:18px;padding-bottom:12px}
@@ -227,8 +207,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 .row.end{justify-content:flex-end}
 .fld{display:flex;flex-direction:column;gap:3px;min-width:0}
 .fld>span{font-size:.8rem;color:var(--muted);font-weight:500}
-input[type=text],input[type=date],input[type=search],input[type=number],select,textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-height:36px}
-textarea{resize:vertical;min-height:74px}
+#dorApp input[type=text],#dorApp input[type=date],#dorApp input[type=search],#dorApp input[type=number],#dorApp input[type=time],#dorApp select,#dorApp textarea{width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-height:36px}
+#dorApp textarea{resize:vertical;min-height:74px}
+.step-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--line);margin-top:6px;flex-wrap:wrap}
+.brush-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
+.brush-bar button{min-width:36px;height:36px;padding:0 8px;border-radius:6px;border:2px solid var(--line);cursor:pointer;font-family:var(--f-mono);font-weight:600;background:var(--surface);color:var(--ink)}
+.brush-bar button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.brush-bar .b0{background:var(--body)} .brush-bar .b1{background:var(--i1);color:var(--t1)} .brush-bar .b2{background:var(--i2);color:var(--t2)} .brush-bar .b3{background:var(--i3);color:var(--t3)} .brush-bar .b4{background:var(--i4);color:var(--t4)} .brush-bar .b5{background:var(--i5);color:var(--t5)}
+.dor-pick-list{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:6px;background:var(--surface)}
+.dor-pick-it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.dor-pick-it:last-child{border-bottom:0}
+.dor-pick-it:hover{background:var(--accent-soft)}
+.av1-ref{background:var(--surface2);border:1px solid var(--line);border-left:4px solid var(--i4);border-radius:6px;padding:8px 12px;font-size:.86rem}
 .chk{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:6px;cursor:pointer}
 .chk:hover{background:var(--surface2)}
 .chk input{margin-top:4px;flex:none;width:16px;height:16px;accent-color:var(--accent)}
@@ -500,7 +490,8 @@ let IDX=[];
 const PC={};
 let DB={v:2,pend:[],pacientes:[],dirty:[],del:[],ubs:'',ultimoBackup:'',cfg:null};
 let memOnly=false,syncMsg='',tPush=null,tPers=null,pushing=false;
-const S={view:'pacientes',pid:null,tab:'triagem',av:'av1',sel:null,q:'',fe:'',meus:false,imp:null,fb:null,conf:'',resumo:'',boot:SYNC?'carregando':'ok',err:'',ubs:'',adm:'ubs',ed:null,load:false,conflito:{}};
+let BASE_PAC=null,loadingBase=false,pendingOpenDor=null;
+const S={view:'pacientes',pid:null,tab:'triagem',av:'av1',sel:null,brush:null,q:'',qBase:'',fe:'',meus:false,imp:null,fb:null,conf:'',resumo:'',boot:SYNC?'carregando':'ok',err:'',ubs:'',adm:'ubs',ed:null,load:false,conflito:{}};
 
 const avVazio=()=>({data:'',r:{},evn:'',desc:'',rmdq:{},rmdqf:false});
 function novoPac(ubs){return {id:uid(),ex:false,ubs:ubs||'',resp:ME.id||'',nome:'',nasc:'',doc:'',cid:'',origem:'',queixa:'',criado:hoje(),atualizado:hoje(),ts:0,alertas:{},comp:{},esfDefiniu:false,riscoCardio:false,caminho:'',etapa:'triagem',aval:'',percurso:'',eva:'',
@@ -617,8 +608,18 @@ function persist(){
 const savedMsg=()=>SYNC?(syncMsg||'Conectando à planilha…'):(memOnly?'Atenção: este navegador não permite guardar dados.':'Modo local: dados guardados só neste navegador.');
 function setSync(m){syncMsg=m;const el=document.getElementById('savemsg');if(el)el.textContent=m}
 const hhmm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
-const DOR_MAP={iniciar:'dorIniciar',listarResumos:'dorListarResumos',abrir:'dorAbrir',salvar:'dorSalvar',excluir:'dorExcluir',salvarCadastro:'dorSalvarCadastro',salvarConfig:'dorSalvarConfig',backup:'dorBackup'};
+const DOR_MAP={iniciar:'dorIniciar',pacBase:'dorPacientesBase',listarResumos:'dorListarResumos',abrir:'dorAbrir',salvar:'dorSalvar',excluir:'dorExcluir',salvarCadastro:'dorSalvarCadastro',salvarConfig:'dorSalvarConfig',backup:'dorBackup'};
 const srv=(fn,...a)=>new Promise((ok,err)=>google.script.run.withSuccessHandler(ok).withFailureHandler(err)[DOR_MAP[fn]||fn](window.EQ_TOK,...a));
+async function carregarBasePac(){
+ if(!SYNC||BASE_PAC||loadingBase)return;
+ loadingBase=true;
+ try{BASE_PAC=await srv('pacBase')||[];}catch(e){BASE_PAC=[];}
+ finally{loadingBase=false;}
+ if(S.pid&&S.tab==='triagem')atualizarListaBase();
+}
+const normTxt=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const digTxt=s=>String(s||'').replace(/\D/g,'');
+const brParaIso=s=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(s||'').trim());return m?(m[3]+'-'+m[2]+'-'+m[1]):String(s||'').trim()};
 const erroTxt=e=>String((e&&e.message)||e).replace(/^Error:\s*/,'');
 const clean=p=>JSON.stringify(p,(k,v)=>k[0]==='_'?undefined:v);
 function lerLocal(){
@@ -628,7 +629,13 @@ function lerLocal(){
 }
 function markDirty(id){if(!SYNC)return;DB.del=DB.del.filter(x=>x!==id);if(!DB.dirty.includes(id))DB.dirty.push(id)}
 function markDel(id){if(!SYNC)return;DB.dirty=DB.dirty.filter(x=>x!==id);if(!DB.del.includes(id))DB.del.push(id)}
-function touch(p){p.atualizado=hoje();markDirty(p.id);persist();agendaPush()}
+function touch(p){
+ if(p._rascunho){
+  if(!String(p.nome||'').trim()&&!String(p.doc||'').trim())return;
+  delete p._rascunho;
+ }
+ p.atualizado=hoje();markDirty(p.id);persist();agendaPush();
+}
 function agendaPush(){if(!SYNC)return;if(!DB.dirty.length&&!DB.del.length)return;clearTimeout(tPush);setSync('Alterações pendentes…');tPush=setTimeout(push,1200)}
 async function push(){
  if(!SYNC)return;
@@ -676,6 +683,7 @@ async function boot(){
   render();
   await recarregar();setSync('Carregado da planilha às '+hhmm()+'.');render();
   await push();
+  if(pendingOpenDor){const px=pendingOpenDor;pendingOpenDor=null;await abrirOuPreencherDor(px);}
  }catch(e){S.boot='erro';S.err=erroTxt(e);render()}
 }
 async function trocaUbs(v){S.ubs=v;DB.ubs=v;persist();if(SYNC){S.load=true;render();try{await recarregar()}catch(e){setSync('Erro ao carregar: '+erroTxt(e))}S.load=false}render()}
@@ -727,7 +735,7 @@ function shell(){
  if(S.boot==='carregando')return tela('Conectando à planilha…');
  if(S.boot==='erro'){
   if(S.err.includes('NAO_CADASTRADO'))return tela('Seu e-mail ('+esc(S.err.split(':').pop().trim())+') não está cadastrado nesta rede. Peça ao administrador da rede para cadastrar você na aba Administração.');
-  if(S.err.includes('SEM_EMAIL'))return tela('Não foi possível identificar seu e-mail. Abra o app logado com a conta Google institucional. Se o problema continuar, o administrador deve conferir a opção "Executar como: Usuário que acessa o app" na implantação.');
+  if(S.err.includes('SEM_EMAIL'))return tela('Sessão não autenticada. Saia e entre novamente com seu e-mail cadastrado e senha.');
   return tela('Não foi possível iniciar: '+esc(S.err),'<div class="row" style="margin-top:12px"><button class="btn pri" data-act="reload">Tentar de novo</button></div>');
  }
  const ac=ubsAcesso();
@@ -785,9 +793,9 @@ function viewPainel(){
 }
 
 /* ----- Lista ----- */
-function viewLista(){
- const q=S.q.toLowerCase();
- let L=lista().filter(r=>(!S.fe||r.etapa===S.fe)&&(!S.meus||r.resp===ME.id)&&(!q||(r.nome+' '+r.doc+' '+r.cid).toLowerCase().includes(q)));
+function listaTabelaHtml(){
+ const q=normTxt(S.q);
+ let L=lista().filter(r=>(!S.fe||r.etapa===S.fe)&&(!S.meus||r.resp===ME.id)&&(!q||normTxt(r.nome+' '+r.doc+' '+r.cid).includes(q)));
  L.sort((a,b)=>String(b.atualizado||'').localeCompare(String(a.atualizado||'')));
  const total=L.length;L=L.slice(0,200);
  const verUbs=S.ubs==='*'&&ubsAcesso().length>1;
@@ -797,14 +805,17 @@ function viewLista(){
   const c=r.cif_t0?('T0'+(r.cif_t1?' · T1':'')):'—';
   const pend=DB.dirty.includes(r.id)?' '+chip('enviando','mut'):'';
   return `<tr class="click" data-act="open" data-id="${esc(r.id)}" tabindex="0"><td><b>${esc(r.nome||'(sem nome)')}</b>${pend}<br><span class="muted small">${esc(idade(r.nasc))} ${esc(r.doc)}</span></td>${verUbs?`<td>${esc(ubsPorId(r.ubs).nome)}</td>`:''}<td>${etapaChip(r.etapa)}${r.alerta?' '+chip('Alerta','crit'):''}</td><td>${esc(r.caminho||'—')}</td><td class="n">${evn}</td><td class="n">${inv}</td><td>${c}</td><td class="muted small">${esc(profNome(r.resp)||'—')}</td><td class="muted small">${fmtD(r.ultima_evol||r.atualizado)}</td></tr>`}).join('');
+ return L.length?`<div class="card scroll" style="padding:6px"><table class="tbl"><thead><tr><th>Paciente</th>${verUbs?'<th>UBS</th>':''}<th>Etapa</th><th>Caminho</th><th class="n">Intensidade 0-10</th><th class="n">Soma Av1 → Av2</th><th>CIF</th><th>Responsável</th><th>Último registro</th></tr></thead><tbody>${rows}</tbody></table></div>${total>200?`<p class="small muted">Mostrando 200 de ${total}. Use a busca para filtrar.</p>`:''}`:`<div class="empty">${S.load?'Carregando…':'Nenhum paciente com este filtro. Use "Novo paciente" para começar a triagem.'}</div>`;
+}
+function viewLista(){
  const semUbs=!ubsAcesso().length;
  return `<div class="stack"><div class="row" style="justify-content:space-between;align-items:flex-end"><div class="row" style="flex:1;min-width:0;align-items:flex-end"><label class="fld" style="flex:1;min-width:180px"><span>Buscar por nome, prontuário ou CID</span><input type="search" id="busca" value="${esc(S.q)}" autocomplete="off"></label>
   <label class="fld"><span>Etapa</span><select id="fEtapa"><option value="">Todas</option>${ETAPAS.map(e=>`<option value="${e[0]}" ${S.fe===e[0]?'selected':''}>${e[1]}</option>`).join('')}</select></label>
   <label class="chk"><input type="checkbox" id="meus" ${S.meus?'checked':''}><span>Só meus pacientes</span></label></div>
   ${podeEditar()?`<button class="btn pri" data-act="novo" ${semUbs?'disabled':''}>+ Novo paciente</button>`:''}</div>
   ${semUbs?'<div class="banner">Nenhuma UBS cadastrada. Vá em Administração para criar a UBS antes de cadastrar pacientes.</div>':''}
-  ${L.length?`<div class="card scroll" style="padding:6px"><table class="tbl"><thead><tr><th>Paciente</th>${verUbs?'<th>UBS</th>':''}<th>Etapa</th><th>Caminho</th><th class="n">Intensidade 0-10</th><th class="n">Soma Av1 → Av2</th><th>CIF</th><th>Responsável</th><th>Último registro</th></tr></thead><tbody>${rows}</tbody></table></div>${total>200?`<p class="small muted">Mostrando 200 de ${total}. Use a busca para filtrar.</p>`:''}`:`<div class="empty">${S.load?'Carregando…':'Nenhum paciente com este filtro. Use "Novo paciente" para começar a triagem.'}</div>`}
-  <p class="small muted">Dica: para reduzir a identificação, use só o número do prontuário ou as iniciais no campo nome.</p></div>`;
+  <div id="dorListWrap">${listaTabelaHtml()}</div>
+  <p class="small muted">Dica: ao criar um novo paciente, você pode puxar quem já está cadastrado na Chamada/PEC com 1 toque.</p></div>`;
 }
 
 /* ----- Fluxo ----- */
@@ -871,7 +882,7 @@ function admProfs(){
  const L=CFG.profs.filter(p=>ehAdminRede()||p.ubs.some(u=>ME.ubs.includes(u)));
  return tabelaAdm('Profissionais','profs',['Nome','Categoria','Papel','UBS','E-mail','Situação'],L.map(p=>({id:p.id,cells:[`<b>${esc(p.nome)}</b>`,esc(CATN[p.cat]||p.cat||'—'),esc(PAPELN[p.papel]||p.papel),p.papel==='admin_rede'||p.ubs.includes('*')?'Toda a rede':esc(p.ubs.map(u=>ubsPorId(u).nome).join(', ')||'—'),esc(p.email||'—'),p.ativo!==false?chip('ativo','ok'):chip('inativo','mut')]})),podeEditar())
  +(ME.bootstrap?`<div class="row"><button class="btn" data-act="edme">Cadastrar meu perfil de administrador</button></div>`:'')
- +`<p class="small muted">O e-mail precisa ser o da conta Google que a pessoa usa para abrir o app. Quem não está cadastrado não consegue entrar.</p>`;
+ +`<p class="small muted">Depois de cadastrar o profissional aqui, gere a senha temporária dele na aba "🔐 Conta" no topo.</p>`;
 }
 function admGrupos(){
  const L=CFG.grupos.filter(g=>ehAdminRede()||g.ubs.includes('*')||g.ubs.some(u=>ME.ubs.includes(u)));
@@ -886,7 +897,7 @@ function formAdmin(){
   f=`<div class="grid g2">${einp('nome','Nome da UBS')}${einp('cnes','CNES')}${einp('distrito','Distrito ou região')}</div>${echk('ativa','UBS ativa')}`;
  }else if(t==='profs'){
   const papeis=PAPEIS.filter(p=>ehAdminRede()||p[0]!=='admin_rede');
-  f=`<div class="grid g2">${einp('nome','Nome')}${einp('email','E-mail da conta Google',{type:'text',ph:'nome@exemplo.com'})}${esel('cat','Categoria',CAT)}${esel('papel','Papel no sistema',papeis)}${einp('registro','Registro profissional (opcional)')}</div>
+  f=`<div class="grid g2">${einp('nome','Nome')}${einp('email','E-mail do profissional',{type:'text',ph:'nome@exemplo.com'})}${esel('cat','Categoria',CAT)}${esel('papel','Papel no sistema',papeis)}${einp('registro','Registro profissional (opcional)')}</div>
   ${o.papel==='admin_rede'?'<p class="small muted">Administrador da rede enxerga todas as UBS.</p>':`<span class="lbl" style="display:block;margin-top:12px">UBS onde atua</span><div class="grid g3">${ubsOpts.map(u=>earr('ubs',u.id,esc(u.nome))).join('')}</div>`}
   ${echk('ativo','Profissional ativo')}`;
  }else if(t==='grupos'){
@@ -939,9 +950,7 @@ function csv(){
  return '\uFEFF'+cols.map(q).join(';')+'\r\n'+rows.join('\r\n');
 }
 async function baixar(nome,dados,backup){
- let d=null;try{d=await (window.claude&&window.claude.use?window.claude.use('downloads'):null)}catch(e){d=null}
- if(d){try{await d.save({filename:nome,data:dados});if(backup){DB.ultimoBackup=hoje();persist()}toast('Arquivo salvo.');render();return}catch(e){if(e&&e.code==='declined'){toast('Download cancelado.');return}}}
- if(SYNC){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dados],{type:'text/plain;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();a.remove()}catch(e){}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dados],{type:'text/plain;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();a.remove();if(backup){DB.ultimoBackup=hoje();persist()}toast('Arquivo baixado.');return}catch(e){}
  S.fb={nome,dados};if(backup){DB.ultimoBackup=hoje();persist()}render();
 }
 async function copiar(txt,fallbackId){
@@ -1008,7 +1017,7 @@ function melhoraChip(pct){
 }
 function melhoraBox(p){
  const a=p.inv.av1,b=p.inv.av2;
- const ea=num(a.evn),eb=num(b.evn),ra=rmdqOk(a)?rmdqN(a):null,rb=rmdqOk(b)?rmdqN(b):null;
+ const ea=num(a.evn!==''?a.evn:p.eva),eb=num(b.evn),ra=rmdqOk(a)?rmdqN(a):null,rb=rmdqOk(b)?rmdqN(b):null;
  const L=[];
  if(ea!=null&&eb!=null)L.push(['Intensidade (0 a 10)',ea+' → '+eb,melhoraChip(pctMelhora(ea,eb))]);
  if(ra!=null&&rb!=null)L.push(['Roland-Morris (0 a 24)',ra+' → '+rb,melhoraChip(pctMelhora(ra,rb))]);
@@ -1017,29 +1026,59 @@ function melhoraBox(p){
  return `<div class="scroll"><table class="tbl"><tbody>${L.map(x=>`<tr><td>${x[0]}</td><td class="n mono">${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div><p class="small muted" style="margin-top:6px">Critério do PCDT: 30% de melhora é clinicamente significativa e 50% é ótimo resultado (item 6.2.9).</p>`;
 }
 
+function tabFeita(p,k){
+ if(k==='triagem')return !!(p.nome&&(p.caminho||temAlerta(p)));
+ if(k==='clin')return !!(p.clin.mecanismo||p.clin.padrao||Object.values(p.clin.caract||{}).some(Boolean)||Object.values(p.clin.dn4.r||{}).some(Boolean));
+ if(k==='inv')return !!(invN(p.inv.av1)||p.inv.av1.evn!==''||rmdqOk(p.inv.av1));
+ if(k==='cif')return cifN(p.cif.T0)>0;
+ if(k==='seg')return !!(p.grupos.length||p.evol.length||p.metas.length||p.plano||p.desfecho);
+ return false;
+}
+
 function viewPaciente(p){
- const tabs=[['triagem','Triagem'],['clin','Avaliação clínica'],['inv','Inventário e escalas'],['cif','Ficha CIF'],['seg','Seguimento e alta']];
+ const tabs=[['triagem','1. Triagem'],['clin','2. Avaliação clínica'],['inv','3. Inventário e escalas'],['cif','4. Ficha CIF'],['seg','5. Seguimento e alta']];
+ const tIdx=Math.max(0,tabs.findIndex(t=>t[0]===S.tab));
  const ia=invN(p.inv.av1),ib=invN(p.inv.av2),cr=cifResumo(p);
  const pill=(l,v)=>`<div class="stat"><span>${l}</span><b style="font-size:1.3rem">${v}</b></div>`;
  const ro=!podeEditar();
- const cx=p._cross||{};const crossBox=(cx.presencas||cx.autonomiaPts)?`<div class="role-tip" style="margin:0">📊 <b>Cruzamento UBS:</b> ${cx.presencas||0} presença(s) nos grupos${cx.ultimaPresenca?' (última: '+esc(cx.ultimaPresenca)+')':''}${cx.autonomiaPts?' · Autonomia: '+esc(cx.autonomiaPts)+' pts':''}${cx.grupos?' · '+esc(cx.grupos):''}</div>`:'';
+ const cx=p._cross||{};
+ const crossParts=[];
+ if(cx.presencas)crossParts.push(`${cx.presencas} presença(s) nos grupos`+(cx.ultimaPresenca?' (última: '+esc(cx.ultimaPresenca)+')':''));
+ if(cx.treinosCasa)crossParts.push(`${cx.treinosCasa} treino(s) no app`+(cx.ultimoTreinoCasa?' (último: '+esc(cx.ultimoTreinoCasa)+')':''));
+ if(cx.autonomiaPts)crossParts.push(`Autonomia: ${esc(cx.autonomiaPts)} pts`);
+ if(cx.ultimaFichaData)crossParts.push(`Ficha A4: ${esc(cx.ultimaFichaData)}`);
+ if(cx.grupos)crossParts.push(esc(cx.grupos));
+ const crossBox=crossParts.length?`<div class="role-tip" style="margin:0">📊 <b>Cruzamento UBS:</b> ${crossParts.join(' · ')}</div>`:'';
  const conf=S.conflito[p.id]?`<div class="sug crit"><b>Conflito de edição.</b> Outra pessoa salvou este paciente depois que você o abriu. Escolha qual versão manter.<div class="row" style="margin-top:8px"><button class="btn" data-act="confserver" data-id="${esc(p.id)}">Usar a versão da planilha (perde minhas alterações)</button><button class="btn dng" data-act="confmeu" data-id="${esc(p.id)}">Sobrescrever com a minha versão</button></div></div>`:'';
+ const stepBar=`<div class="step-nav">${tIdx>0?`<button type="button" class="btn" data-act="tab" data-v="${tabs[tIdx-1][0]}">← ${tabs[tIdx-1][1]}</button>`:'<span></span>'}${tIdx<tabs.length-1?`<button type="button" class="btn pri" data-act="tab" data-v="${tabs[tIdx+1][0]}">Próxima: ${tabs[tIdx+1][1]} →</button>`:`<button type="button" class="btn" data-act="back">✓ Concluir e voltar à lista</button>`}</div>`;
  return `<div class="stack">
  <div class="row" style="justify-content:space-between"><div style="min-width:0"><button class="btn sm" data-act="back">← Pacientes</button>
-  <h2 style="margin-top:10px">${esc(p.nome||'(sem nome)')}${p.ex?'<span class="ex">exemplo</span>':''}</h2><div class="row" style="margin-top:4px">${etapaChip(p.etapa)}${temAlerta(p)?chip('Sinal de alerta','crit'):''}<span class="muted small">${esc(ubsPorId(p.ubs).nome)} · ${esc(idade(p.nasc))} ${esc(p.doc)} ${esc(p.cid)}</span></div></div>
-  <div class="row"><button type="button" class="btn sm pri" onclick="window.EQ_ABRIR_FICHA&&window.EQ_ABRIR_FICHA()">🖨️ Ficha A4</button>${ro?chip('somente consulta','mut'):S.conf==='del'?`<span class="small"><b>Excluir este paciente?</b></span><button class="btn dng sm" data-act="del">Sim, excluir</button><button class="btn sm" data-act="noconf">Cancelar</button>`:(ehAdmin()||SYNC===false?'<button class="btn sm dng" data-act="askdel">Excluir</button>':'')}</div></div>
+  <h2 style="margin-top:10px">${esc(p.nome||'(novo paciente)')}${p.ex?'<span class="ex">exemplo</span>':''}${p._rascunho?' <span class="chip tone-mut">rascunho</span>':''}</h2><div class="row" style="margin-top:4px">${etapaChip(p.etapa)}${temAlerta(p)?chip('Sinal de alerta','crit'):''}<span class="muted small">${esc(ubsPorId(p.ubs).nome)} · ${esc(idade(p.nasc))} ${esc(p.doc)} ${esc(p.cid)}</span></div></div>
+  <div class="row"><button type="button" class="btn sm pri" data-act="abrirficha">🖨️ Ficha A4</button>${ro?chip('somente consulta','mut'):S.conf==='del'?`<span class="small"><b>Excluir este paciente?</b></span><button class="btn dng sm" data-act="del">Sim, excluir</button><button class="btn sm" data-act="noconf">Cancelar</button>`:(ehAdmin()||SYNC===false?'<button class="btn sm dng" data-act="askdel">Excluir</button>':'')}</div></div>
  ${conf}${crossBox}
  <div class="grid g4" id="pstats">${pill('Inventário (soma)',ia?invSoma(p.inv.av1)+(ib?' → '+invSoma(p.inv.av2):''):'—')}${pill('Intensidade 0 a 10',(p.inv.av1.evn!==''?p.inv.av1.evn:(p.eva||'—'))+(p.inv.av2.evn!==''?' → '+p.inv.av2.evn:''))}${pill('CIF itens que melhoraram',cr.n?cr.m+' de '+cr.n:'—')}${pill('Encontros feitos',encTotal(p))}</div>
- <div class="sub" role="tablist">${tabs.map(t=>`<button data-act="tab" data-v="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${t[1]}</button>`).join('')}</div>
- <fieldset ${ro?'disabled':''} style="border:0;padding:0;margin:0;min-width:0">${{triagem:tabTriagem,clin:tabClin,inv:tabInv,cif:tabCif,seg:tabSeg}[S.tab](p)}</fieldset></div>`;
+ <div class="sub" role="tablist">${tabs.map(t=>`<button data-act="tab" data-v="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${tabFeita(p,t[0])?'✓ ':''}${t[1]}</button>`).join('')}</div>
+ <fieldset ${ro?'disabled':''} style="border:0;padding:0;margin:0;min-width:0">${{triagem:tabTriagem,clin:tabClin,inv:tabInv,cif:tabCif,seg:tabSeg}[S.tab](p)}</fieldset>${stepBar}</div>`;
 }
+
+function renderListaBaseHtml(){
+ if(!BASE_PAC)return '<div class="small muted" style="padding:8px">Carregando lista de pacientes da UBS…</div>';
+ const q=normTxt(S.qBase),qd=digTxt(S.qBase);
+ const L=BASE_PAC.filter(x=>!q||normTxt(x.nome+' '+x.grupo).includes(q)||(qd.length>=3&&(digTxt(x.cpf).includes(qd)||digTxt(x.sus).includes(qd)))).slice(0,20);
+ if(!L.length)return '<div class="small muted" style="padding:8px">Nenhum paciente encontrado. Preencha os dados manualmente abaixo.</div>';
+ return L.map(x=>`<button type="button" class="dor-pick-it" data-act="pickbase" data-bid="${esc(x.id)}"><span><b>${esc(x.nome)}</b><br><span class="small muted">${x.nasc?'DN '+esc(x.nasc)+' · ':''}${x.sus?'CNS '+esc(x.sus):(x.cpf?'CPF '+esc(x.cpf):'')}${x.grupo?' · '+esc(x.grupo):''}</span></span><span class="chip tone-acc">Puxar</span></button>`).join('');
+}
+function atualizarListaBase(){const el=$('#dorBaseList');if(el)el.innerHTML=renderListaBaseHtml();}
 
 function tabTriagem(p){
  const s=sugestao(p),notas=notasTriagem(p);
  const pc=(v,t,d)=>`<label class="path"><input type="radio" name="cam" data-f="caminho" data-r value="${v}" ${p.caminho===v?'checked':''}><h3>${t}</h3><p class="small muted" style="margin-top:4px">${d}</p></label>`;
  const profsUbs=CFG.profs.filter(x=>x.ativo!==false&&(x.papel==='admin_rede'||x.ubs.includes('*')||x.ubs.includes(p.ubs)));
  const alertas=CFG.crit.alertas.filter(a=>a.ativo!==false),comp=CFG.crit.comp.filter(a=>a.ativo!==false);
- return `<div class="grid g2">
+ const mostrarBase=SYNC&&(!p.nome||p._rascunho);
+ if(mostrarBase&&!BASE_PAC&&!loadingBase)carregarBasePac();
+ const boxBase=mostrarBase?`<section class="card" style="background:var(--surface2)"><h3>🔎 Puxar paciente já cadastrado na UBS (Chamada/PEC)</h3><p class="small muted" style="margin-bottom:8px">Evita redigitar nome, nascimento e CNS/CPF de quem já está nos grupos.</p><input type="search" id="dorBaseQ" value="${esc(S.qBase)}" placeholder="Digite nome, CPF ou CNS para buscar…" autocomplete="off"><div id="dorBaseList" class="dor-pick-list">${renderListaBaseHtml()}</div></section>`:'';
+ return `${boxBase}<div class="grid g2">
  <section class="card"><h3>Identificação</h3><div class="grid g2">${inp(p,'nome','Nome ou iniciais')}${inp(p,'nasc','Data de nascimento',{type:'date'})}${inp(p,'doc','Prontuário ou CNS')}${inp(p,'cid','CID')}
   ${sel(p,'ubs','UBS de acompanhamento',ubsAcesso().map(u=>[u.id,u.nome]).concat(ubsAcesso().some(u=>u.id===p.ubs)?[]:[[p.ubs,ubsPorId(p.ubs).nome]]),true)}${sel(p,'resp','Profissional responsável',[['','—']].concat(profsUbs.map(x=>[x.id,x.nome+' ('+(CATN[x.cat]||'')+')'])))}
   ${sel(p,'origem','Origem do encaminhamento',['',...CFG.crit.origens])}${sel(p,'clin.duracao','Tempo de dor',[['','—'],['<3m','Menos de 3 meses'],['3-12m','3 a 12 meses'],['>12m','Mais de 12 meses']],true)}</div>
@@ -1085,18 +1124,22 @@ function tabInv(p){
  const both=invN(p.inv.av1)&&invN(p.inv.av2);
  const marked=Object.keys(r).map(Number).sort((a,b)=>r[b]-r[a]||a-b).map(i=>`<button class="mk" data-act="reg" data-i="${i}"><b class="b${r[i]}">${r[i]}</b>${esc(REG[i])}</button>`).join('');
  const rq=RMDQ.map((t,i)=>chk(p,`inv.${S.av}.rmdq.${i}`,`${i+1}. ${esc(t)}`,true)).join('');
+ const av1=p.inv.av1,av1Ev=av1.evn!==''?av1.evn:p.eva;
+ const av1Ref=(S.av==='av2'&&(invN(av1)||av1Ev!==''||rmdqOk(av1)))?`<div class="av1-ref"><b>Referência Av1${av1.data?' ('+fmtD(av1.data)+')':''}:</b> Intensidade ${av1Ev!==''?av1Ev+'/10':'—'} · Soma mapa ${invN(av1)?invSoma(av1)+' ('+invN(av1)+' reg.)':'—'} · Roland-Morris ${rmdqOk(av1)?rmdqN(av1)+'/24':'—'}</div>`:'';
+ const brushBar=`<div class="brush-bar"><span class="small"><b>Pincel rápido:</b></span><button type="button" class="${S.brush==null?'on':''}" data-act="brush" data-v="off" title="Tocar seleciona a região">Selecionar</button>${[0,1,2,3,4,5].map(k=>`<button type="button" class="b${k} ${S.brush===k?'on':''}" data-act="brush" data-v="${k}" title="Pintar regiões com nota ${k}">${k}</button>`).join('')}<span class="small muted">${S.brush!=null?'Toque direto nas regiões para marcar nota '+S.brush:'Escolha uma nota acima para pintar no 1º toque'}</span></div>`;
  return `<div class="stack">
  <div class="row"><div class="sub" style="margin:0"><button data-act="av" data-v="av1" ${S.av==='av1'?'aria-current="page"':''}>Avaliação inicial (Av1)</button><button data-act="av" data-v="av2" ${S.av==='av2'?'aria-current="page"':''}>Reavaliação (Av2)</button></div>
   <label class="fld"><span>Data da ${S.av==='av1'?'avaliação inicial':'reavaliação'}</span><input type="date" data-f="inv.${S.av}.data" value="${esc(A.data)}"></label>
   ${S.av==='av2'&&!n&&invN(p.inv.av1)?`<button class="btn sm" data-act="copyav1">Partir das notas da Av1</button>`:''}</div>
- <section class="card"><div class="mapbox"><div>${bodyMap(r,selR)}</div>
+ ${av1Ref}
+ <section class="card">${brushBar}<div class="mapbox"><div>${bodyMap(r,selR)}</div>
   <div class="stack"><div><h3>${selR!=null?esc(REG[selR]):'Escolha uma região'}</h3><p class="small muted">Toque na região do corpo e marque a nota de 1 (menor) a 5 (maior). A nota 0 limpa a região.</p></div>
    <label class="fld"><span>Região (alternativa ao mapa)</span><select id="regSel"><option value="">—</option>${REG.map((x,i)=>`<option value="${i}" ${selR===i?'selected':''}>${i} · ${esc(x)}</option>`).join('')}</select></label>
    <div class="pick" role="group" aria-label="Nota da região">${[0,1,2,3,4,5].map(k=>`<button class="b${k} ${selR!=null&&v===k?'on':''}" data-act="setv" data-v="${k}" ${selR==null?'disabled':''} aria-label="Nota ${k}">${k}</button>`).join('')}</div>
    <div><span class="lbl">Regiões marcadas (${n})</span><div style="margin-top:6px">${marked||'<span class="muted small">Nenhuma região marcada.</span>'}</div></div>
    <div class="grid g3"><div class="stat"><b>${tot}</b><span>soma das notas</span></div><div class="stat"><b>${n}</b><span>regiões com dor</span></div><div class="stat"><b>${n?(tot/n).toFixed(1).replace('.',','):'—'}</b><span>média por região</span></div></div></div></div>${fonte('local_inv','pcdt_loc')}</section>
  <section class="card"><h3>Escalas desta avaliação</h3><div class="grid g2">${inp(p,`inv.${S.av}.evn`,'Intensidade da dor (0 sem dor, 10 pior dor)',{type:'number',max:10,n:true,rc:true})}${sel(p,`inv.${S.av}.desc`,'Descritor verbal',[['','—']].concat(DESCRITORES.map((d,i)=>[String(i),d])),true)}</div>${fonte('pcdt_int')}
-  <details style="margin-top:12px"><summary>Questionário Roland-Morris (incapacidade por dor lombar)</summary><p class="small muted" style="margin:6px 0">Marque só as frases que descrevem a situação do paciente hoje.</p>${rq}</details>
+  <details style="margin-top:12px"><summary>Questionário Roland-Morris (incapacidade por dor lombar) · <span class="chip ${rmdqOk(A)?'tone-acc':'tone-mut'}">${rmdqOk(A)?rmdqN(A)+'/24':'não aplicado'}</span></summary><p class="small muted" style="margin:6px 0">Marque só as frases que descrevem a situação do paciente hoje.</p>${rq}</details>
   <div class="sug" style="margin-top:10px"><b>Roland-Morris: ${rmdqOk(A)?rmdqN(A):'—'} de 24.</b> ${rmdqOk(A)?'':'Marque ao menos uma frase, ou confirme que nenhuma se aplica:'} ${rmdqOk(A)?'':chk(p,`inv.${S.av}.rmdqf`,'Aplicado, nenhuma frase se aplica',true)}</div>${fonte('pcdt_func')}</section>
  ${both?`<section class="card"><h3>Av1 × Av2 por região</h3>${pairChart(regRows(p.inv.av1.r,p.inv.av2.r),5)}<h3 style="margin-top:16px">Distribuição das notas</h3><div class="dist"><span></span><span class="lbl">Av1 (nº de regiões)</span><span class="lbl">Av2 (nº de regiões)</span>${dist.map(d=>`<b>${d[0]}</b><div class="row" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="width:${d[1]/mx*100}%;background:var(--i4);${d[1]?'min-width:3px':''}"></div><span>${d[1]}</span></div><div class="row" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="width:${d[2]/mx*100}%;background:var(--accent);${d[2]?'min-width:3px':''}"></div><span>${d[2]}</span></div>`).join('')}</div></section>`:''}
  <section class="card"><h3>Resposta ao tratamento</h3><div id="respbox">${melhoraBox(p)}</div>${fonte('pcdt_resp')}</section></div>`;
@@ -1180,7 +1223,17 @@ function tabSeg(p){
   <section class="card"><h3>Metas do PTS</h3>${metas||'<p class="small muted">Nenhuma meta ainda.</p>'}<div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" id="meta" placeholder="Meta combinada com o paciente" style="flex:1" autocomplete="off"><button class="btn" data-act="addmeta">Adicionar</button></div>
    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="metaatv">+ 150 minutos de atividade física moderada por semana</button></div>${fonte('pcdt_multi','pcdt_ativ','marco')}</section>
   <section class="card"><h3>Registro de evolução</h3><label class="fld"><span>Novo registro (como ${esc(ME.nome||'profissional')})</span><textarea id="evtxt" placeholder="O que foi feito e combinado hoje"></textarea></label><div class="row" style="margin-top:8px"><button class="btn pri" data-act="addevol">Registrar</button></div>${evo}</section></div>
- <section class="card"><h3>Resumo para o PEC</h3><p class="small muted">Texto pronto para colar no prontuário eletrônico.</p><div class="row" style="margin-top:8px"><button class="btn pri" data-act="resumo">Copiar resumo</button></div>${S.resumo?`<textarea id="resumotxt" readonly style="margin-top:10px;min-height:170px;font-size:.85rem">${esc(S.resumo)}</textarea>`:''}</section></div>`;
+ <section class="card"><h3>Resumo para o PEC e Plano para o Paciente</h3><p class="small muted">Copie o resumo técnico para o prontuário eletrônico ou imprima o Plano de Autocuidado (A4) para entregar ao paciente.</p><div class="row" style="margin-top:8px"><button class="btn pri" data-act="resumo">📋 Copiar resumo pro PEC</button><button type="button" class="btn" data-act="printplano">🖨️ Imprimir Plano de Autocuidado (A4)</button></div>${S.resumo?`<textarea id="resumotxt" readonly style="margin-top:10px;min-height:170px;font-size:.85rem">${esc(S.resumo)}</textarea>`:''}</section></div>`;
+}
+
+function imprimirPlanoAutocuidado(p){
+ const w=window.open('','_blank');
+ if(!w){toast('Permita pop-ups para imprimir o plano.');return;}
+ const gs=p.grupos.filter(g=>g.st==='ativo').map(v=>{const G=grupoPorId(v.g);return `<li><b>${esc(G.nome)}</b>${G.horario?' — '+esc(G.horario):''}${G.desc?' ('+esc(G.desc)+')':''}</li>`}).join('');
+ const ms=p.metas.map(m=>`<li>${m.ok?'☑ ':'☐ '}${esc(m.t)}</li>`).join('');
+ const prox=(p.inv.av2.data||p.inv.av1.data)?fmtD(addDias(p.inv.av2.data||p.inv.av1.data,90)):'a combinar na UBS';
+ w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Plano de Autocuidado · ${esc(p.nome||'Paciente')}</title><style>@page{size:A4;margin:14mm}body{font:11pt/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:#12262b;margin:0}h1{margin:0;color:#0c6a72;font-size:16pt;border-bottom:2px solid #0c6a72;padding-bottom:6px}.meta{font-size:9.5pt;color:#53686e;margin:8px 0 14px}.box{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}h2{margin:0 0 6px;font-size:11.5pt;color:#0c6a72}ul{margin:4px 0 0;padding-left:20px}.alerta{border:1.5px solid #b3261e;background:#fef2f2;color:#7f1d1d;border-radius:8px;padding:10px 12px;margin-top:14px;font-size:9.5pt}.foot{margin-top:20px;padding-top:8px;border-top:1px solid #cbd5e1;font-size:9pt;color:#53686e;display:flex;justify-content:space-between}</style></head><body><h1>Plano de Autocuidado · Rede de Cuidado da Dor (eMulti)</h1><div class="meta"><b>Paciente:</b> ${esc(p.nome||'—')} · <b>Unidade:</b> ${esc(ubsPorId(p.ubs).nome)} · <b>Data:</b> ${fmtD(hoje())} · <b>Reavaliação prevista:</b> ${prox}</div><div class="box"><h2>Minhas orientações e plano diário</h2><div style="white-space:pre-wrap">${esc(p.plano||'Mantenha seus movimentos regulares dentro do seu limite confortável, sem forçar dor forte. Priorize pausas ativas, sono regular e compareça aos encontros combinados.')}</div></div>${ms?`<div class="box"><h2>Metas combinadas</h2><ul>${ms}</ul></div>`:''}${gs?`<div class="box"><h2>Meus grupos e atividades na UBS</h2><ul>${gs}</ul></div>`:''}<div class="alerta"><b>Quando procurar avaliação na UBS antes do previsto:</b> dor que piora rapidamente e não melhora com repouso, perda de força ou dormência progressiva nas pernas/braços, perda de controle de urina ou fezes, febre sem explicação, dor no peito ou falta de ar.</div><div class="foot"><span>Profissional: ${esc(ME.nome||'Equipe eMulti')}</span><span>Diadema · APS / eMulti</span></div><script>window.onload=function(){setTimeout(function(){window.print()},250)}<\/script></body></html>`);
+ w.document.close();
 }
 
 
@@ -1229,7 +1282,7 @@ async function salvaEd(){
  if(!o.nome){e.erro='Informe o nome.';return false}
  if(t==='profs'){
   o.email=(o.email||'').trim().toLowerCase();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)){e.erro='Informe o e-mail da conta Google.';return false}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)){e.erro='Informe um e-mail válido.';return false}
   if(CFG.profs.some(x=>x.id!==o.id&&(x.email||'').toLowerCase()===o.email)){e.erro='Já existe um profissional com este e-mail.';return false}
   if(o.papel==='admin_rede')o.ubs=['*'];
   else if(!o.ubs.length){e.erro='Escolha ao menos uma UBS onde a pessoa atua.';return false}
@@ -1260,6 +1313,8 @@ function lerImport(txt){
 }
 function setaCampo(p,f,v){
  setPath(p,f,v);
+ if(f==='eva'&&p.inv.av1.evn==='')p.inv.av1.evn=v;
+ if(f==='inv.av1.evn'&&p.eva==='')p.eva=v;
  if(f==='caminho'&&p.etapa==='triagem')p.etapa=etapaDoCaminho[v]||'triagem';
  if(f==='aval'&&v==='A'&&p.etapa==='grupo_avaliativo')p.etapa='percurso_a';
  if(f==='aval'&&v==='B'&&p.etapa==='grupo_avaliativo')p.etapa='aval_individual';
@@ -1269,7 +1324,8 @@ function setaCampo(p,f,v){
 
 app.addEventListener('input',e=>{
  const el=e.target,d=el.dataset;
- if(el.id==='busca'){S.q=el.value;render();return}
+ if(el.id==='busca'){S.q=el.value;const w=$('#dorListWrap');if(w)w.innerHTML=listaTabelaHtml();else render();return}
+ if(el.id==='dorBaseQ'){S.qBase=el.value;atualizarListaBase();return}
  if(d.e!=null){
   if(!S.ed)return;
   setPath(S.ed.obj,d.e,el.type==='checkbox'?el.checked:el.value);
@@ -1324,16 +1380,40 @@ app.addEventListener('click',async e=>{
   case 'nav':S.pid=null;S.view=d.v;S.conf='';S.ed=null;S.admMsg='';try{history.replaceState(null,'','#'+S.view)}catch(x){}render();window.scrollTo(0,0);break;
   case 'pull':atualizar();break;
   case 'open':await abrirP(d.id);window.scrollTo(0,0);break;
-  case 'back':S.pid=null;S.view='pacientes';S.conf='';render();window.scrollTo(0,0);break;
+  case 'back':{
+   const c=cur();
+   if(c&&c._rascunho){delete PC[c.id];}
+   S.pid=null;S.view='pacientes';S.conf='';S.qBase='';render();window.scrollTo(0,0);break}
   case 'novo':{
    const ac=ubsAcesso();const ub=(S.ubs&&S.ubs!=='*')?S.ubs:(ac[0]?ac[0].id:'');
    if(!ub){toast('Cadastre uma UBS na aba Administração antes de incluir pacientes.');break}
    if(!podeEditar()){toast('Seu perfil é somente consulta.');break}
-   const n=novoPac(ub);n._base=0;PC[n.id]=n;touch(n);S.pid=n.id;S.tab='triagem';S.sel=null;S.resumo='';render();window.scrollTo(0,0);
-   setTimeout(()=>{const i=app.querySelector('[data-f="nome"]');if(i)i.focus()},50);break}
-  case 'tab':S.tab=d.v;S.resumo='';render();break;
+   const n=novoPac(ub);n._base=0;n._rascunho=true;PC[n.id]=n;S.pid=n.id;S.tab='triagem';S.sel=null;S.brush=null;S.qBase='';S.resumo='';render();window.scrollTo(0,0);
+   setTimeout(()=>{const i=app.querySelector('#dorBaseQ')||app.querySelector('[data-f="nome"]');if(i)i.focus()},50);break}
+  case 'pickbase':{
+   if(!p||!BASE_PAC)break;
+   const x=BASE_PAC.find(b=>b.id===d.bid);if(!x)break;
+   p.nome=x.nome||'';p.nasc=brParaIso(x.nasc||'');p.doc=x.sus||x.cpf||'';
+   const gNorm=normTxt(x.grupo||'');
+   const uHit=ubsAcesso().find(u=>gNorm&&gNorm.includes(normTxt(u.nome).replace(/^ubs\s+/,'')));
+   if(uHit)p.ubs=uHit.id;
+   delete p._rascunho;S.qBase='';
+   toast('Dados puxados de '+p.nome+' ✓');
+   rp();break}
+  case 'abrirficha':if(window.EQ_ABRIR_FICHA)window.EQ_ABRIR_FICHA(p?{nome:p.nome,ubs:ubsPorId(p.ubs).nome}:null);break;
+  case 'printplano':if(p)imprimirPlanoAutocuidado(p);break;
+  case 'tab':S.tab=d.v;S.resumo='';render();window.scrollTo(0,0);break;
   case 'av':S.av=d.v;S.sel=null;render();break;
-  case 'reg':S.sel=Number(d.i);render();break;
+  case 'brush':S.brush=(d.v==='off')?null:Number(d.v);render();break;
+  case 'reg':{
+   const idx=Number(d.i);S.sel=idx;
+   if(p&&S.brush!=null&&podeEditar()){
+    const r=p.inv[S.av].r;
+    if(S.brush===0||r[idx]===S.brush)delete r[idx];else r[idx]=S.brush;
+    if(!p.inv[S.av].data&&Object.keys(r).length)p.inv[S.av].data=hoje();
+    rp();break;
+   }
+   render();break}
   case 'setv':{if(!p||S.sel==null)break;const v=Number(d.v),r=p.inv[S.av].r;if(v===0)delete r[S.sel];else r[S.sel]=v;if(!p.inv[S.av].data&&v)p.inv[S.av].data=hoje();rp();break}
   case 'copyav1':Object.assign(p.inv.av2.r,p.inv.av1.r);if(!p.inv.av2.data)p.inv.av2.data=hoje();rp();break;
   case 'applysug':{const s=sugestao(p);if(s.c==='med')p.etapa='avaliacao_medica';else{p.caminho=s.c;p.etapa=etapaDoCaminho[s.c]}rp();break}
@@ -1413,16 +1493,42 @@ app.addEventListener('click',async e=>{
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&S.boot==='ok'&&(h!=='admin'||ehAdmin())){S.view=h;S.pid=null;render()}});
 if(SYNC)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.boot==='ok'&&!pushing&&!DB.dirty.length&&!S.ed)atualizar()});
 window.addEventListener('beforeunload',e=>{if(SYNC&&(DB.dirty.length||DB.del.length)){e.preventDefault();e.returnValue=''}});
+async function abrirOuPreencherDor(pac){
+ if(!pac)return;
+ const docD=digTxt(pac.sus||pac.cpf||''),cpfD=digTxt(pac.cpf||''),nm=normTxt(pac.nome||'');
+ const hit=lista().find(r=>{
+  const rd=digTxt(r.doc||'');
+  if(docD.length>=9&&rd&&rd===docD)return true;
+  if(cpfD.length>=9&&rd&&rd===cpfD)return true;
+  return nm&&normTxt(r.nome||'')===nm;
+ });
+ if(hit){await abrirP(hit.id);toast('Ficha aberta: '+hit.nome);return;}
+ if(!podeEditar()){toast('Paciente ainda não tem ficha no Dor na APS.');return;}
+ const ac=ubsAcesso();
+ const gNorm=normTxt(pac.grupo||'');
+ const uHit=ac.find(u=>gNorm&&gNorm.includes(normTxt(u.nome).replace(/^ubs\s+/,'')));
+ const ub=(uHit&&uHit.id)||((S.ubs&&S.ubs!=='*')?S.ubs:(ac[0]?ac[0].id:''));
+ if(!ub){toast('Cadastre uma UBS antes de incluir pacientes.');return;}
+ const n=novoPac(ub);n._base=0;n.nome=pac.nome||'';n.nasc=brParaIso(pac.nasc||'');n.doc=pac.sus||pac.cpf||'';
+ PC[n.id]=n;touch(n);S.pid=n.id;S.tab='triagem';S.sel=null;S.brush=null;S.resumo='';render();window.scrollTo(0,0);
+ toast('Nova triagem pré-preenchida para '+n.nome+' ✓');
+}
 let _dorInit=false;
 window.DOR_BOOT=function(){if(_dorInit)return;_dorInit=true;boot();};
-window.DOR_RESET=function(){_dorInit=false;S.boot='';S.pid=null;IDX=[];};
+window.DOR_ABRIR_OU_PREENCHER=function(pac){
+ if(S.boot==='ok'){abrirOuPreencherDor(pac);}
+ else{pendingOpenDor=pac;if(!_dorInit){_dorInit=true;boot();}}
+};
+window.DOR_RESET=function(){_dorInit=false;BASE_PAC=null;pendingOpenDor=null;S.boot='';S.pid=null;IDX=[];};
 
 })();
 </script>
 
 <style>
-.ch-wrap{max-width:680px;margin:14px auto 96px;background:#fff;padding:14px;border-radius:12px;border:1px solid #d2dcde;color:#12262b;font-family:'IBM Plex Sans',system-ui,sans-serif}
-.ch-wrap input,.ch-wrap select,.ch-wrap button{font-size:15px;padding:8px;border-radius:6px}
+.ch-wrap{max-width:680px;margin:14px auto 96px;background:#fff;padding:14px;border-radius:12px;border:1px solid #d2dcde;color:#12262b;font-family:'IBM Plex Sans',system-ui,sans-serif;color-scheme:light}
+.ch-wrap input,.ch-wrap select{font-size:15px;padding:8px;border-radius:6px;background:#fff!important;color:#12262b!important;border:1px solid #cbd5e1}
+.ch-wrap button{font-size:15px;padding:8px;border-radius:6px}
+.ch-btn.dor{background:#d9eef0;color:#0c6a72;padding:5px 9px;margin:0 4px 0 0;font-size:13px}
 .ch-abas{display:flex;gap:6px;margin-bottom:8px}
 .ch-aba{flex:1;margin:0;background:#e2e8f0;color:#12262b;border:0;font-weight:600;cursor:pointer}
 .ch-aba.on{background:#0c6a72;color:#fff}
@@ -1457,6 +1563,7 @@ window.DOR_RESET=function(){_dorInit=false;S.boot='';S.pid=null;IDX=[];};
 (function () {
   let mounted = false, booted = false;
   let P = [], LISTAS = [], presIds = new Set(), horas = {}, pendentes = 0, seqCarga = 0, carregando = false, relLista = [];
+  let filaAdd = new Set(), tmAdd = null, filaIso = '', filaLista = '';
   const $ = id => document.getElementById(id);
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const dig = s => String(s || '').replace(/\D/g, '');
@@ -1489,11 +1596,19 @@ window.DOR_RESET=function(){_dorInit=false;S.boot='';S.pid=null;IDX=[];};
 
         <div id="chVPres">
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-            <label style="flex:1;min-width:140px;font-size:13px;color:#53686e;font-weight:600">Data
-              <input type="date" id="chData" style="width:100%;border:1px solid #cbd5e1;margin-top:2px">
+            <label style="flex:1;min-width:130px;font-size:13px;color:#53686e;font-weight:600">Data
+              <input type="date" id="chData" style="width:100%;margin-top:2px">
+            </label>
+            <label style="flex:1;min-width:140px;font-size:13px;color:#53686e;font-weight:600">Filtrar UBS
+              <select id="chUbsFiltro" style="width:100%;margin-top:2px">
+                <option value="">Todas as UBS</option>
+                <option value="eldorado">UBS Eldorado</option>
+                <option value="inamar">UBS Jardim Inamar</option>
+                <option value="paulina">UBS Vila Paulina</option>
+              </select>
             </label>
             <label style="flex:2;min-width:190px;font-size:13px;color:#53686e;font-weight:600">Grupo / Lista
-              <select id="chSelLista" style="width:100%;border:1px solid #cbd5e1;margin-top:2px"></select>
+              <select id="chSelLista" style="width:100%;margin-top:2px"></select>
             </label>
           </div>
           <input id="chQ" class="ch-q" placeholder="Buscar: nome, CPF, SUS, nascimento…" autocomplete="off">
@@ -1530,7 +1645,7 @@ window.DOR_RESET=function(){_dorInit=false;S.boot='';S.pid=null;IDX=[];};
           <h4 style="margin:14px 0 4px">Criar nova lista/grupo</h4>
           <input id="chNovaLista" placeholder="Nome da lista (ex.: Eldorado - Caminhada)" style="width:100%;border:1px solid #cbd5e1;margin:3px 0">
           <select id="chNovaListaUbs" style="width:100%;border:1px solid #cbd5e1;margin:3px 0">
-            <option value="">UBS (opcional)</option>
+            <option value="">Escolha a UBS da lista (obrigatório)</option>
             <option value="UBS Eldorado">UBS Eldorado</option>
             <option value="UBS Jardim Inamar">UBS Jardim Inamar</option>
             <option value="UBS Vila Paulina">UBS Vila Paulina</option>
@@ -1587,11 +1702,13 @@ window.DOR_RESET=function(){_dorInit=false;S.boot='';S.pid=null;IDX=[];};
   }
   function montarListas() {
     const sel = $('chSelLista'), atual = sel.value;
+    const ubsF = $('chUbsFiltro') ? $('chUbsFiltro').value : '';
     const set = new Set();
     P.forEach(p => gruposDe(p).forEach(g => set.add(g)));
     LISTAS.forEach(g => set.add(g));
-    const nomes = Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
-    sel.innerHTML = '<option value="">Todas as listas (' + P.length + ')</option>' +
+    let nomes = Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    if (ubsF) nomes = nomes.filter(g => norm(g).includes(ubsF));
+    sel.innerHTML = '<option value="">' + (ubsF ? 'Todas as listas da UBS' : 'Todas as listas (' + P.length + ')') + '</option>' +
       nomes.map(g => '<option value="' + esc(g) + '">' + esc(g) + '</option>').join('') +
       '<option value="__sem">Sem lista</option>';
     sel.value = (nomes.includes(atual) || atual === '__sem') ? atual : '';
@@ -1649,7 +1766,8 @@ window.DOR_RESET=function(){_dorInit=false;S.boot='';S.pid=null;IDX=[];};
     $('chN').textContent = pres.length;
     $('chPres').innerHTML = pres.map(p =>
       '<div class="ch-pres"><span>' + esc(p.nome) + ' <small style="color:#53686e">' + esc(horas[p.id] || '') + '</small></span>' +
-      '<button type="button" class="ch-btn x" data-rm="' + esc(p.id) + '">×</button></div>'
+      '<span><button type="button" class="ch-btn dor" data-dor="' + esc(p.id) + '" title="Abrir no Dor na APS">🩺 Dor</button>' +
+      '<button type="button" class="ch-btn x" data-rm="' + esc(p.id) + '">×</button></span></div>'
     ).join('');
     renderCfg();
   }
@@ -1659,24 +1777,44 @@ window.DOR_RESET=function(){_dorInit=false;S.boot='';S.pid=null;IDX=[];};
     $('chResc').innerHTML = f.lista.slice(0, 150).map(p =>
       '<div class="ch-item"><div class="ch-dados"><b>' + esc(p.nome) + '</b>' +
       '<small>CPF ' + esc(p.cpf || '—') + ' · SUS ' + esc(p.sus || '—') + '</small></div>' +
+      '<button type="button" class="ch-btn dor" data-dor="' + esc(p.id) + '" title="Abrir no Dor na APS">🩺</button>' +
       '<button type="button" class="ch-btn ed" data-ed="' + esc(p.id) + '">✎ Editar</button></div>'
     ).join('');
+  }
+  function abrirNoDorPorId(id) {
+    const p = P.find(x => x.id === id);
+    if (!p || !window.EQ_ABRIR_NO_DOR) return;
+    window.EQ_ABRIR_NO_DOR({ nome: p.nome, cpf: p.cpf, sus: p.sus, nasc: p.nasc, grupo: p.grupo });
+  }
+  function enviarFilaAdd() {
+    clearTimeout(tmAdd); tmAdd = null;
+    if (!filaAdd.size) return;
+    const ids = Array.from(filaAdd), iso = filaIso, lista = filaLista;
+    filaAdd.clear();
+    pendentes++;
+    msg('Salvando ' + ids.length + ' presença(s)…');
+    google.script.run.withSuccessHandler(() => { pendentes--; msg(ids.length + ' presença(s) salva(s) (Dashboard atualizado) ✓'); })
+      .withFailureHandler(e => { pendentes--; ids.forEach(i => presIds.delete(i)); atualizar(); msg('Erro: ' + e.message, true); })
+      .chMarcar(window.EQ_TOK, ids, iso, lista);
   }
   function alternar(id) {
     if (carregando) return msg('Aguarde carregar…');
     const iso = $('chData').value; if (!iso) return msg('Escolha a data.', true);
     const lista = $('chSelLista').value;
-    pendentes++;
     if (presIds.has(id)) {
-      presIds.delete(id); atualizar();
+      presIds.delete(id);
+      if (filaAdd.has(id)) { filaAdd.delete(id); atualizar(); msg('Marcação cancelada.'); return; }
+      atualizar(); pendentes++;
       google.script.run.withSuccessHandler(() => { pendentes--; msg('Presença removida.'); })
         .withFailureHandler(e => { pendentes--; presIds.add(id); atualizar(); msg('Erro: ' + e.message, true); })
         .chDesmarcar(window.EQ_TOK, id, iso);
     } else {
-      presIds.add(id); horas[id] = agora(); atualizar();
-      google.script.run.withSuccessHandler(() => { pendentes--; msg('Presença salva (Dashboard atualizado) ✓'); })
-        .withFailureHandler(e => { pendentes--; presIds.delete(id); atualizar(); msg('Erro: ' + e.message, true); })
-        .chMarcar(window.EQ_TOK, [id], iso, lista);
+      if (filaAdd.size && (filaIso !== iso || filaLista !== lista)) enviarFilaAdd();
+      presIds.add(id); horas[id] = agora();
+      filaIso = iso; filaLista = lista; filaAdd.add(id);
+      atualizar();
+      clearTimeout(tmAdd);
+      tmAdd = setTimeout(enviarFilaAdd, 700);
     }
   }
   function copiar(txt, btn) {
@@ -1695,9 +1833,13 @@ window.DOR_RESET=function(){_dorInit=false;S.boot='';S.pid=null;IDX=[];};
     $('chQ').addEventListener('input', atualizar);
     $('chQc').addEventListener('input', renderCfg);
     $('chSelLista').addEventListener('change', atualizar);
-    $('chData').addEventListener('change', carregar);
+    if ($('chUbsFiltro')) $('chUbsFiltro').addEventListener('change', () => { montarListas(); atualizar(); });
+    $('chData').addEventListener('change', () => { enviarFilaAdd(); carregar(); });
     $('chRes').addEventListener('click', e => { const l = e.target.closest('.ch-item'); if (l) alternar(l.getAttribute('data-id')); });
-    $('chPres').addEventListener('click', e => { const id = e.target.getAttribute('data-rm'); if (id && confirm('Remover esta presença?')) alternar(id); });
+    $('chPres').addEventListener('click', e => {
+      const dorId = e.target.getAttribute('data-dor'); if (dorId) { abrirNoDorPorId(dorId); return; }
+      const id = e.target.getAttribute('data-rm'); if (id && confirm('Remover esta presença?')) alternar(id);
+    });
     $('chBtnTodos').onclick = () => {
       const iso = $('chData').value; if (!iso) return;
       const ids = filtrarLista($('chQ').value, false).lista.filter(p => !presIds.has(p.id)).map(p => p.id);
@@ -1753,6 +1895,7 @@ window.DOR_RESET=function(){_dorInit=false;S.boot='';S.pid=null;IDX=[];};
       msg('PDF baixado ✓');
     };
     $('chResc').addEventListener('click', e => {
+      const dorId = e.target.getAttribute('data-dor'); if (dorId) { abrirNoDorPorId(dorId); return; }
       const id = e.target.getAttribute('data-ed'); if (!id) return;
       const p = P.find(x => x.id === id); if (!p) return;
       $('chNId').value = p.id; $('chNNome').value = p.nome; $('chNCpf').value = p.cpf; $('chNSus').value = p.sus;
@@ -1771,6 +1914,7 @@ window.DOR_RESET=function(){_dorInit=false;S.boot='';S.pid=null;IDX=[];};
     $('chBtnNovaLista').onclick = () => {
       const nm = $('chNovaLista').value.trim(), ubs = $('chNovaListaUbs').value;
       if (!nm) return msg('Digite o nome da lista.', true);
+      if (!ubs) return msg('Escolha a UBS da lista para não misturar nos indicadores.', true);
       google.script.run.withSuccessHandler(n => { LISTAS.push(n); montarListas(); $('chSelLista').value = n; $('chNovaLista').value = ''; atualizar(); msg('Lista criada: ' + n); })
         .withFailureHandler(e => msg('Erro: ' + e.message, true)).chCriarLista(window.EQ_TOK, nm, ubs);
     };
@@ -1806,13 +1950,25 @@ window.EQ_ME = null;
 window.EQ_FICHA_URL = (EQ_INIT && EQ_INIT.fichaUrl) || '';
 let eqEtapaEmailOk = false;
 
-window.EQ_ABRIR_FICHA = function () {
+window.EQ_ABRIR_FICHA = function (dados) {
   if (window.EQ_FICHA_URL) {
-    window.open(window.EQ_FICHA_URL, '_blank', 'noopener');
+    let u = window.EQ_FICHA_URL;
+    if (dados && (dados.nome || dados.ubs)) {
+      const p = new URLSearchParams();
+      if (dados.nome) p.set('nome', String(dados.nome).trim());
+      if (dados.ubs) p.set('ubs', String(dados.ubs).trim());
+      u = u.split('#')[0] + '#' + p.toString();
+    }
+    window.open(u, '_blank', 'noopener');
   } else {
     alert('O link do gerador de Ficha A4 (Link #2) ainda não foi configurado.\n\nDepois de publicar o app "UBS · Paciente", cole o link dele (+ ?admin=1) na aba "🔐 Conta".');
     eqAbrirMod('conta');
   }
+};
+
+window.EQ_ABRIR_NO_DOR = function (pac) {
+  eqAbrirMod('dor');
+  if (window.DOR_ABRIR_OU_PREENCHER) window.DOR_ABRIR_OU_PREENCHER(pac);
 };
 
 function eqSetSessao(tok, me, fichaUrl) {
