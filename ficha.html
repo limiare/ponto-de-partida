@@ -156,6 +156,7 @@ input[type=text],input[type=date]{font:inherit;color:inherit;border:0;border-bot
       <select id="selSalva" onchange="reabrirFichaSalva(this.value)" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:260px">
         <option value="">📂 Reabrir ficha salva…</option>
       </select>
+      <button class="alt" onclick="novaFichaEmBranco()">✨ Nova ficha</button>
       <span id="salvaMsg" style="font-size:9pt;color:var(--brand);font-weight:600"></span>
     </span>
     <span style="display:flex;gap:6px;flex-wrap:wrap">
@@ -443,7 +444,26 @@ const REPDB_U = 'https://exercise-dataset.com/images/flat/';
 let ADM_TOK = '';
 try { ADM_TOK = sessionStorage.getItem('ubs_adm_tok') || ''; } catch (e) {}
 
-(function(){const d=new Date(),p=n=>String(n).padStart(2,'0');$('data').value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())})();
+(function(){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  $('data').value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+  try { const svProf = localStorage.getItem('ubs_prof_nome'); if (svProf && $('prof')) $('prof').value = svProf; } catch (e) {}
+  if ($('prof')) $('prof').addEventListener('change', () => { try { localStorage.setItem('ubs_prof_nome', $('prof').value.trim()); } catch (e) {} });
+  // Pré-preenche nome/UBS se aberto pelo botão "Ficha A4" do Dor na APS (#nome=...&ubs=...)
+  try {
+    const h = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+    const hNome = (h.get('nome') || '').trim(), hUbs = (h.get('ubs') || '').trim();
+    if (hNome) $('nome').value = hNome;
+    if (hUbs) {
+      const hu = hUbs.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      document.querySelectorAll('input[name="ubs"]').forEach(r => {
+        const rv = r.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (hu.indexOf(rv) >= 0 || rv.indexOf(hu) >= 0) r.checked = true;
+      });
+    }
+    if ((hNome || hUbs) && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+  } catch (e) {}
+})();
 const cores=['#6dbb3a','#8cc63f','#b5d334','#dcdb2c','#f7cf26','#f9aa2b','#f48430','#ec5f31','#df3a33','#c2272d'];
 const txt=['Muito leve','Leve','Leve','Mod.','Mod.','Mod.','Intenso','Muito int.','Muito int.','Máximo'];
 $('borg').innerHTML=cores.map((c,i)=>`<div style="background:${c}">${i+1}<small>${txt[i]}</small></div>`).join('');
@@ -475,11 +495,29 @@ function linkFichaAtual() {
   const cods = SELS.filter(Boolean);
   return cods.length ? (base + '?f=' + cods.join(',')) : base;
 }
+function avisoSalva(txt) {
+  $('salvaMsg').textContent = txt;
+  setTimeout(() => { if ($('salvaMsg').textContent === txt) $('salvaMsg').textContent = ''; }, 3500);
+}
 function copiarLinkFicha() {
   const u = linkFichaAtual();
-  if (!u) return alert('Implante o app da Web primeiro para gerar o link.');
-  if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => alert('Link copiado!\n' + u));
+  if (!u) return avisoSalva('Link indisponível.');
+  if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => avisoSalva('Link desta ficha copiado ✓'));
   else prompt('Copie o link:', u);
+}
+function novaFichaEmBranco() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  $('nome').value = '';
+  $('data').value = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  if ($('obsProf')) $('obsProf').value = '';
+  if ($('selSalva')) $('selSalva').value = '';
+  document.querySelectorAll('input[name="ubs"]').forEach(r => { r.checked = false; });
+  document.querySelectorAll('#circ .ex').forEach(c => {
+    c.querySelector('.sel').value = '';
+    c.querySelector('.hand').checked = false;
+    pickCard(c, true);
+  });
+  avisoSalva('Nova ficha pronta ✓');
 }
 
 const QR=(function(){
@@ -612,8 +650,10 @@ $('circ').addEventListener('focusout', e => {
 function renderFreq() {
   const f = $('fUbs').value;
   const L = D.resumo.filter(x => !f || x.ubs === f);
-  const t = D.totais || {};
-  $('kpis').innerHTML = `<div class="kpi"><b>${t.participantes || 0}</b><span>Participantes</span></div><div class="kpi"><b>${t.treinosCasa || 0}</b><span>Treinos em casa</span></div><div class="kpi"><b>${t.treinosUbs || 0}</b><span>Treinos na UBS</span></div><div class="kpi"><b>${t.treinosTotal || 0}</b><span>Total registrado</span></div>`;
+  const tCasa = L.reduce((a, x) => a + (Number(x.casa) || 0), 0);
+  const tUbs = L.reduce((a, x) => a + (Number(x.ubsQtd) || 0), 0);
+  const tTot = L.reduce((a, x) => a + (Number(x.total) || 0), 0);
+  $('kpis').innerHTML = `<div class="kpi"><b>${L.length}</b><span>Participantes</span></div><div class="kpi"><b>${tCasa}</b><span>Treinos em casa</span></div><div class="kpi"><b>${tUbs}</b><span>Treinos na UBS</span></div><div class="kpi"><b>${tTot}</b><span>Total registrado</span></div>`;
   $('tbFreq').innerHTML = L.map(x => `<tr><td><b>${esc(x.apelido)}</b></td><td>${esc(x.ubs)}</td><td><b>${x.casa}</b></td><td>${x.ubsQtd}</td><td><b>${x.total}/30</b></td><td>${esc(x.ultimo || '—')}${x.ultBorg ? ' (Borg ' + esc(x.ultBorg) + ')' : ''}</td><td style="font-size:8pt;color:var(--mut);max-width:240px">${esc(x.ultExs || '—')}</td></tr>`).join('') || '<tr><td colspan="7" style="color:var(--mut)">Nenhum treino registrado ainda.</td></tr>';
 }
 
