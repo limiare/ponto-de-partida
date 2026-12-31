@@ -468,6 +468,9 @@ const INIT = { url: "https://limiare.github.io/ponto-de-partida/", ubs: ['Eldora
 const $ = i => document.getElementById(i);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const REPDB_U = 'https://exercise-dataset.com/images/flat/';
+const IMG_GH_U = 'https://limiare.github.io/ponto-de-partida/img/';
+const IMG_GH_CODS = new Set(['EX001','EX002','EX003','EX004','EX011','EX012','EX019','EX021','EX026','EX040','EX045','EX046','EX047','EX059','EX060','EX061','EX062','EX068','EX071','EX960','EX961','EX962','EX963','EX964','EX965','EX967','EX971']);
+const imgEx = x => (x && x.img) || (x && IMG_GH_CODS.has(x.cod) ? (IMG_GH_U + x.cod + '.jpg') : '');
 let ADM_TOK = '';
 try { ADM_TOK = sessionStorage.getItem('ubs_adm_tok') || ''; } catch (e) {}
 
@@ -607,7 +610,8 @@ function desenhar(cardEl, ex) {
   const box = cardEl.querySelector('.draw');
   if (cardEl.querySelector('.hand').checked || !ex) { box.innerHTML = ''; return; }
   const bKey = (window.BP && BP.pick) ? BP.pick(ex) : (ex.bon || '');
-  if (ex.img) box.innerHTML = `<div class="rep"><img src="${esc(ex.img)}" alt="" data-bon="${esc(bKey)}" data-obs="${esc(ex.obs || ex.nome)}" onerror="repErr(this)"></div>`;
+  const imgU = imgEx(ex);
+  if (imgU) box.innerHTML = `<div class="rep"><img src="${esc(imgU)}" alt="" data-bon="${esc(bKey)}" data-obs="${esc(ex.obs || ex.nome)}" onerror="repErr(this)"></div>`;
   else if (ex.rep) box.innerHTML = `<div class="rep"><img src="${REPDB_U + esc(ex.rep)}-start.webp" alt="" data-rep="${esc(ex.rep)}" data-bon="${esc(bKey)}" data-obs="${esc(ex.obs || ex.nome)}" onerror="repErr(this)"><img src="${REPDB_U + esc(ex.rep)}-peak.webp" alt="" onerror="this.remove()"></div>`;
   else if (bKey && window.BP && BP.P[bKey]) box.innerHTML = BP.svg(BP.P[bKey]);
   else box.innerHTML = `<div class="draw-txt">${esc(ex.obs || ex.nome)}</div>`;
