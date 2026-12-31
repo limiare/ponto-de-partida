@@ -80,9 +80,18 @@ button.done-btn{background:var(--ok2);color:var(--ok);border:1.5px solid #86efac
 .media-anim{position:relative;height:185px;background:#fff}
 .media-anim img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);max-width:none;max-height:none;object-fit:contain}
 .media-anim img+img{animation:repTroca 1.4s infinite alternate}
+.media-split-wrap{position:relative;background:#fff;padding:6px 6px 8px;text-align:center}
+.media-split{position:relative;width:198px;height:232px;margin:0 auto;overflow:hidden;background:#fff}
+.media-split img{position:absolute;top:0;height:100%;width:auto;max-width:none;pointer-events:none}
+.media-split img.f1{left:0}
+.media-split img.f2{right:0;animation:repTroca 1.4s infinite alternate}
+.media-split-wrap.static .media-split{width:100%;height:auto}
+.media-split-wrap.static .media-split img.f1{position:static;width:100%;height:auto;max-height:220px;object-fit:contain;display:block;margin:0 auto}
+.media-split-wrap.static .media-split img.f2{display:none}
+.anim-tog{position:absolute;top:6px;right:6px;width:auto;min-height:28px;margin:0;padding:2px 8px;font-size:.72em;font-weight:700;border-radius:99px;background:rgba(240,253,250,.92);color:var(--brand);border:1px solid #99d5ca;z-index:2}
 .media-svg{height:165px;display:flex;align-items:center;justify-content:center;padding:4px;background:#fff}.media-svg svg{height:100%;width:auto;max-width:100%}
 @keyframes repTroca{0%,42%{opacity:0}58%,100%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.media-anim{height:auto;display:flex}.media-anim img{position:static;width:49%;height:150px}.media-anim img+img{animation:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.media-anim{height:auto;display:flex}.media-anim img{position:static;width:49%;height:150px}.media-anim img+img{animation:none;opacity:1}.media-split{width:100%;height:auto}.media-split img.f1{position:static;width:100%;height:auto;max-height:220px;object-fit:contain;display:block}.media-split img.f2,.anim-tog{display:none}}
 .vid-fr{position:relative;width:100%;padding-top:56.25%;background:#000}
 .vid-fr video,.vid-fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .picker{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
@@ -624,6 +633,12 @@ function aplicarLinkFicha() {
 function dvId(u) { const m = String(u || '').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?[^ ]*id=)([\w-]{20,})/); return m ? m[1] : ''; }
 function ytId(u) { u = String(u || '').trim(); const m = u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/); return m ? m[1] : ''; }
 function isMp4(u) { return /^https?:\/\/.+\.(mp4|webm)(\?.*)?$/i.test(String(u || '').trim()); }
+function toggleAnim(btn) {
+  const w = btn && btn.closest('.media-split-wrap');
+  if (!w) return;
+  const st = w.classList.toggle('static');
+  btn.textContent = st ? '▶ Animar' : '⏸ Lado a lado';
+}
 function pacImgErr(img) {
   if (img.dataset.rep && !img.dataset.m) { img.dataset.m = '1'; img.src = REPDB_U + img.dataset.rep + '-main.webp'; return; }
   const m = img.closest('.media'); if (!m) return;
@@ -661,7 +676,7 @@ function render() {
         if (dv || yt || mp) {
           midia = `<div id="vid_${esc(s.id)}"><button type="button" class="soft" onclick="abrirVid('${esc(s.id)}','${esc(ex.cod)}')">▶ Ver vídeo do exercício</button></div>`;
         } else if (imgU) {
-          midia = `<div class="media"><div class="media-imgs"><img src="${esc(imgU)}" alt="" loading="lazy" data-bon="${esc(bKey)}" onerror="pacImgErr(this)"></div></div>`;
+          midia = `<div class="media"><div class="media-split-wrap"><button type="button" class="anim-tog" onclick="toggleAnim(this)">⏸ Lado a lado</button><div class="media-split"><img class="f1" src="${esc(imgU)}" alt="" loading="lazy" data-bon="${esc(bKey)}" onerror="pacImgErr(this)"><img class="f2" src="${esc(imgU)}" alt="" loading="lazy" onerror="this.remove()"></div></div></div>`;
         } else if (ex.rep) {
           midia = `<div class="media"><div class="media-anim"><img src="${REPDB_U + esc(ex.rep)}-start.webp" alt="" loading="lazy" data-rep="${esc(ex.rep)}" data-bon="${esc(bKey)}" onerror="pacImgErr(this)"><img src="${REPDB_U + esc(ex.rep)}-peak.webp" alt="" loading="lazy" onerror="this.remove()"></div></div>`;
         } else if (bKey && window.BP && BP.P[bKey]) {
