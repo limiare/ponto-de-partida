@@ -481,7 +481,7 @@ const BORG_CORES = ['#6dbb3a','#8cc63f','#b5d334','#dcdb2c','#f7cf26','#f9aa2b',
 const BORG_TXT = ['Bem leve','Leve','Leve','Mod.','Mod.','Mod.','Forte','Forte','M. forte','Máx.'];
 const REPDB_U = 'https://exercise-dataset.com/images/flat/';
 const IMG_GH_U = 'https://limiare.github.io/ponto-de-partida/img/';
-const IMG_GH_CODS = new Set(['EX001','EX002','EX003','EX004','EX011','EX012','EX019','EX021','EX026','EX040','EX045','EX046','EX047','EX059','EX060','EX061','EX062','EX068','EX071','EX081','EX102','EX113','EX118','EX119','EX125','EX126','EX127','EX128','EX140','EX960','EX961','EX962','EX963','EX964','EX965','EX966','EX967','EX968','EX969','EX971']);
+const IMG_GH_CODS = new Set(['EX001','EX002','EX003','EX004','EX011','EX012','EX019','EX021','EX026','EX040','EX045','EX046','EX047','EX059','EX060','EX061','EX062','EX068','EX071','EX081','EX102','EX113','EX118','EX119','EX125','EX126','EX127','EX128','EX133','EX140','EX144','EX146','EX147','EX155','EX157','EX960','EX961','EX962','EX963','EX964','EX965','EX966','EX967','EX968','EX969','EX971','EX972','EX974']);
 const imgEx = x => (x && x.img) || (x && IMG_GH_CODS.has(x.cod) ? (IMG_GH_U + x.cod + '.jpg') : '');
 const ALERTAS_FALLBACK = {
   EX011:['ombro'], EX016:['joelho'], EX017:['ombro'], EX026:['joelho'], EX027:['joelho'],
